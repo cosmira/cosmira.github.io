@@ -55,6 +55,7 @@ svg { display: block; width: 20px; height: 20px; flex: 0 0 auto; }
 .page-heading h1 { font-family: inherit; font-size: clamp(34px, 3.6vw, 46px); font-weight: 650; line-height: 1.12; letter-spacing: -.045em; margin: 0; }
 .page-heading p { color: var(--muted); font-size: 15px; line-height: 1.85; }
 .page-heading h1 em { color: inherit; font-family: inherit; font-weight: inherit; font-style: normal; letter-spacing: inherit; }
+.guide { max-width: 760px; }
 .button { display: inline-flex; align-items: center; justify-content: center; gap: 20px; min-height: 52px; padding: 12px 22px; border-radius: 100px; background: var(--yellow); color: #29291e; font-size: 14px; font-weight: 650; border: 0; }
 .button:hover { background: #fae291; }
 .footer { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 22px 24px; border: 0; color: var(--muted); font-size: 12px; }

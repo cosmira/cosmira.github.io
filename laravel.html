@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Enable Soda's Laravel checks for Blade views, configuration files, migrations, and form requests.">
+  <title>Laravel conventions | Soda</title>
+  <link rel="canonical" href="https://cosmira.github.io/laravel.html">
+  <link rel="stylesheet" href="assets/site.css">
+  <link rel="stylesheet" href="assets/rule-panel.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar wrap">
+    <a class="brand" href="./" aria-label="Cosmira Soda home"><span class="brand-publisher">cosmira</span><span class="brand-name">soda</span></a>
+    <nav class="nav" aria-label="Main navigation">
+      <a href="rules.html">Rules</a>
+      <a href="laravel.html" aria-current="page">Laravel</a>
+      <a class="nav-start" href="./#install">Install</a>
+      <a class="github" href="https://github.com/cosmira/soda">GitHub</a>
+    </nav>
+  </header>
+  <main class="wrap guide" id="main">
+    <section class="page-heading" aria-labelledby="title">
+      <h1 id="title">Laravel conventions</h1>
+      <p>Keep Blade views, configuration files, migrations, and form requests easy to find. Enable Soda's opt-in Laravel checks in your project configuration.</p>
+    </section>
+    <article class="article" aria-label="Laravel setup and checks">
+      <h2 id="setup">Configure Soda</h2>
+      <p>Use a Soda release that includes the Laravel section. Add the Laravel checks and the directories they inspect to <code>soda.php</code> in your project root.</p>
+      <div class="code-frame"><pre tabindex="0" aria-label="Soda configuration"><code>&lt;?php
+
+use Cosmira\Soda\Config\RuleCatalog;
+use Cosmira\Soda\Config\Soda;
+
+return Soda::configure()
+    -&gt;withPaths(['app/', 'config/', 'database/migrations/', 'resources/views/'])
+    -&gt;with(RuleCatalog::checks('laravel'));</code></pre></div>
+      <p>Run the checks from your project root.</p>
+      <div class="code-frame"><pre><code>vendor/bin/soda quality</code></pre></div>
+      <p>Call <code>-&gt;with(RuleCatalog::standard())</code> as well to enable the general PHP checks. In an existing configuration, keep the checks you already use.</p>
+      <h2 id="checks">Naming checks</h2>
+      <h3 id="blade_view_naming">Blade view naming</h3>
+      <p>Use kebab-case for the filename and each directory under <code>resources/views/</code>, as in <code>resources/views/payment-methods/card-list.blade.php</code>.</p>
+      <p>Soda checks only the file path. It accepts numeric error views such as <code>errors/404.blade.php</code> and the leading <code>⚡</code> in Livewire names. It skips published package views under <code>resources/views/vendor/</code>. See <a href="https://livewire.laravel.com/docs/4.x/components#how-file-paths-map-to-component-names">Livewire component names</a>.</p>
+      <h3 id="config_file_naming">Config file naming</h3>
+      <p>Use snake_case for PHP filenames directly inside <code>config/</code>. For example, <code>config/payment_limits.php</code> is the source of the <code>payment_limits</code> configuration key.</p>
+      <h3 id="form_request_naming">Form request naming</h3>
+      <p>Use PascalCase and a <code>Request</code> suffix for classes that directly extend Laravel's <code>FormRequest</code>, as in <code>UpdateDeliveryWindowRequest</code>. See <a href="https://laravel.com/docs/13.x/validation#creating-form-requests">Laravel form requests</a>.</p>
+      <h3 id="migration_file_naming">Migration file naming</h3>
+      <p>Use the <code>YYYY_MM_DD_HHMMSS_</code> prefix and a snake_case description for PHP files directly in <code>database/migrations/</code>, as in <code>2026_06_02_120000_add_delivery_window_to_orders.php</code>. See <a href="https://laravel.com/docs/13.x/migrations#generating-migrations">generating migrations</a>.</p>
+      <p>These checks draw on Ahmad Mayahi's <a href="https://mayahi.net/books/clean-code-in-laravel/naming-conventions">Clean Code in Laravel naming conventions</a>.</p>
+    </article>
+  </main>
+  <footer class="footer wrap"><a class="footer-note" href="./"><span class="brand-name">soda</span> <span>A little fizz for your PHP.</span></a><nav aria-label="Footer navigation"><a href="https://github.com/cosmira/soda">GitHub</a><a href="https://github.com/cosmira/soda/blob/b6334afde96c2ae42a4f7bb7a2eed799bcf7c90f/docs/README.md">Docs</a><a href="https://github.com/cosmira/soda/blob/master/LICENSE" aria-label="MIT license">MIT</a></nav></footer>
+</body>
+</html>
