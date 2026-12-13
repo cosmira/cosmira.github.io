@@ -30,7 +30,7 @@
 <script src="assets/highlight-11.12.0.js" defer></script>
 <script src="assets/rule-reader.js" defer></script>
 </head>
-<body class="catalog-page split-catalog" data-docs-revision="eb52f46933ebb0a9171b8497992565e7651bef52">
+<body class="catalog-page split-catalog" data-docs-revision="4a9e840ed21960c051e9e469fb7eaea83ef5a1b9">
   <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
     <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="external" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -49,7 +49,7 @@
     </nav>
   </header>
 <main class="wrap" id="main">
-<section class="intro page-heading" aria-labelledby="title"><div><div class="eyebrow">The Soda rule catalog</div><h1 id="title">Explore the rules.<br>Find your standard.</h1></div><p><strong>130 built-in checks.</strong> This preview includes unreleased rules. Use a Soda version that contains the rule you choose. Start with 111 standard checks, then explore 19 opt-in checks for your project.</p></section>
+<section class="intro page-heading" aria-labelledby="title"><div><div class="eyebrow">The Soda rule catalog</div><h1 id="title">Explore the rules.<br>Find your standard.</h1></div><p><strong>130 built-in checks.</strong> See what changed in <a href="https://github.com/cosmira/soda/releases">Soda releases</a>. Start with 111 standard checks, then explore 19 opt-in checks for your project.</p></section>
 <section class="catalog-workspace" id="catalog-workspace" aria-label="Browse quality checks">
   <div class="catalog-browser" id="catalog-browser" aria-label="Rule list">
 <form class="filters" role="search" aria-label="Find a quality check" onsubmit="return false"><label class="field">Search checks<input type="search" id="search" placeholder="Try naming, ternary, dependencies…" autocomplete="off"></label><label class="field">Category<select id="category" aria-label="Category"><option value="all">All categories</option><option value="Architecture">Architecture</option><option value="Complexity">Complexity</option><option value="Design">Design</option><option value="Documentation">Documentation</option><option value="Naming">Naming</option><option value="Structure">Structure</option><option value="Usage">Usage</option></select></label><label class="field">Rule set<select id="set" aria-label="Rule set"><option value="all">All 130 checks</option><option value="standard">Standard · 111</option><option value="optional">Opt-in · 19</option></select></label></form>
@@ -185,25 +185,25 @@
 <li class="rule" data-category="Usage" data-set="standard"><div><h2><a href="#no_unused_parameters" aria-label="Unused parameters: examples and configuration">Unused parameters <span aria-hidden="true">→</span></a></h2><code>no_unused_parameters</code><p>Reports function and method parameters that are never used.</p></div><span class="category">Usage</span><span class="set">Standard</span></li>
 <li class="rule" data-category="Usage" data-set="standard"><div><h2><a href="#useless_variable" aria-label="Useless variable: examples and configuration">Useless variable <span aria-hidden="true">→</span></a></h2><code>useless_variable</code><p>Reports direct-copy variables whose names add no meaning.</p></div><span class="category">Usage</span><span class="set">Standard</span></li></ul>
 <p class="empty" id="empty" hidden>No checks match. Try another term or category.</p>
-<p class="catalog-version"><a href="https://github.com/cosmira/soda/tree/eb52f46933ebb0a9171b8497992565e7651bef52/docs/rules" title="Documentation for Soda preview, revision eb52f46933ebb0a9171b8497992565e7651bef52">Docs preview · eb52f46</a><span>Includes 2 Research checks</span></p>
+<p class="catalog-version"><a href="https://github.com/cosmira/soda/tree/4a9e840ed21960c051e9e469fb7eaea83ef5a1b9/docs/rules" title="Documentation for Soda v2.1.0, revision 4a9e840ed21960c051e9e469fb7eaea83ef5a1b9">Docs v2.1.0</a><span>Includes 2 Research checks</span></p>
   </div>
   <section class="catalog-welcome" id="catalog-welcome" aria-labelledby="welcome-title" hidden>
     <div class="welcome-art" aria-hidden="true"><i></i><i></i><i></i></div>
     <div class="eyebrow">130 checks. A clearer standard.</div>
     <h1 id="welcome-title">A little clarity.<br><span>For every change.</span></h1>
-    <p class="welcome-copy">Browse 130 checks, including 2 marked Research. Standard checks run by default; opt-in checks need configuration.</p><p class="research-note">Research marks experimental analysis. Representation churn reports evidence without failing CI. Cognitive complexity can report violations.</p>
+    <p class="welcome-copy">Browse 130 checks, including 2 marked Research. Standard checks run by default. Enable opt-in checks in your configuration.</p><p class="research-note">Research marks experimental analysis. Representation churn reports evidence without failing CI. Cognitive complexity can report violations.</p>
     <div class="welcome-totals"><div><strong>111</strong><span>standard checks</span></div><div><strong>19</strong><span>opt-in checks</span></div></div>
     <div class="welcome-start"><button type="button" id="find-rule"><svg aria-hidden="true"><use href="#arrow"/></svg> Find your first check</button><p>Choose a rule from the list to read its purpose, examples and configuration.</p></div>
   </section>
   <section class="rule-panel" id="rule-panel" aria-labelledby="rule-title" hidden>
     <div class="panel-toolbar"><span class="eyebrow" id="rule-category">Rule details</span><button class="panel-close" id="close-rule" type="button" aria-label="Close rule" title="Close rule (Escape)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>
-    <header class="panel-heading"><h1 id="rule-title">Rule details</h1><p class="summary" id="summary" hidden></p><div class="meta"><code id="rule-id"></code><a class="source-link" id="source" href="https://github.com/cosmira/soda/tree/eb52f46933ebb0a9171b8497992565e7651bef52/docs/rules" target="_blank" rel="noopener">View on GitHub ↗</a><button type="button" id="share">Copy link</button></div></header>
+    <header class="panel-heading"><h1 id="rule-title">Rule details</h1><p class="summary" id="summary" hidden></p><div class="meta"><code id="rule-id"></code><a class="source-link" id="source" href="https://github.com/cosmira/soda/tree/4a9e840ed21960c051e9e469fb7eaea83ef5a1b9/docs/rules" target="_blank" rel="noopener">View on GitHub ↗</a><button type="button" id="share">Copy link</button></div></header>
     <div class="article" id="document" aria-busy="false"><div class="state" id="state"><h2 id="state-title">Loading the rule…</h2><p id="state-message">Getting the current documentation from GitHub.</p><div class="loading-lines" id="loading" aria-hidden="true"><i></i><i></i><i></i></div><div class="state-actions"><button class="action" type="button" id="retry" hidden>Try again</button></div></div><article id="content" aria-label="Rule documentation" hidden></article></div>
   </section>
 </section>
 
 </main>
-<footer class="footer wrap"><a class="footer-note" href="./"><span class="brand-name">soda</span> <span>A little fizz for your PHP.</span></a><nav aria-label="Footer navigation"><a href="https://github.com/cosmira/soda">GitHub</a><a href="https://github.com/cosmira/soda/blob/eb52f46933ebb0a9171b8497992565e7651bef52/docs/README.md">Docs</a><a href="https://github.com/cosmira/soda/blob/master/LICENSE" aria-label="MIT license">MIT</a></nav></footer>
+<footer class="footer wrap"><a class="footer-note" href="./"><span class="brand-name">soda</span> <span>A little fizz for your PHP.</span></a><nav aria-label="Footer navigation"><a href="https://github.com/cosmira/soda">GitHub</a><a href="https://github.com/cosmira/soda/blob/4a9e840ed21960c051e9e469fb7eaea83ef5a1b9/docs/README.md">Docs</a><a href="https://github.com/cosmira/soda/blob/master/LICENSE" aria-label="MIT license">MIT</a></nav></footer>
 <script>
 (() => {
   const search = document.getElementById('search');
