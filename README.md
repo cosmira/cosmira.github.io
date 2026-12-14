@@ -26,3 +26,5 @@ playwright-cli open http://127.0.0.1:8726/
 playwright-cli run-code --filename=scripts/check-demo.js
 playwright-cli close
 ```
+
+Run `playwright-cli run-code --filename=scripts/check-architecture.js` from the homepage before closing the browser to check the Architecture menu link, both payment examples, stable card height and all four combinations of copied configuration.
