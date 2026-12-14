@@ -49,12 +49,12 @@
   </header>
   <main id="main" class="wrap guide">
     <section>
-      <div class="pair">
+      <div class="pair cover">
         <div>
           <p class="eyebrow">Architecture · Opt-in</p>
-          <h1>Keep invoice queries inside Billing.</h1>
+          <h1>Keep invoice queries <span>inside Billing.</span></h1>
           <p class="lead">Orders needs to know if a customer paid. If Orders reads Billing’s tables directly, a column rename can break checkout.</p>
-          <p>Soda checks type references against the namespaces Billing shares. Here’s the same payment check inside <code>Orders\CheckPayment</code>.</p>
+          <p>Soda checks which Billing types <code>Orders\CheckPayment</code> can use.</p>
         </div>
         <figure class="namespaces">
           <figcaption>What can Orders use from Billing?</figcaption>

@@ -47,6 +47,13 @@ async page => {
         for (const selector of examples[name]) {
           if (!await page.locator(selector).first().isVisible()) throw new Error('Missing ' + selector);
         }
+        const artwork = page.locator('.illustrated svg');
+        if (await artwork.count()) {
+          const { width, height } = await artwork.boundingBox();
+          if (height < width / 2 || !await artwork.evaluate(svg => svg.getBBox().width)) {
+            throw new Error('Missing or compressed illustration on ' + name);
+          }
+        }
         const broken = await page.locator('pre code, .calls code').evaluateAll(blocks =>
           blocks.filter(code => !code.getClientRects().length ||
             !code.querySelector('[class*="hljs-"], b') ||
