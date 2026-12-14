@@ -82,9 +82,28 @@ return Billing::isPaid($orderId);</code></pre>
     <section id="configure" class="setup" aria-labelledby="setup-title">
       <div>
         <p class="eyebrow">ModuleBoundaries · Opt-in</p>
-        <h2 id="setup-title">Decide what each module shares.</h2>
-        <p>Each direct child of <code>App\Modules</code> is a module. Billing owns its models. Orders can only use what Billing exports.</p>
-        <p>Choose the public namespaces once. The same boundaries apply to every new module.</p>
+        <h2 id="setup-title">Your namespaces define your architecture.</h2>
+        <p>Soda reads the PHP namespace. The first segment after <code>App\Modules</code> names the module. Moving a file alone leaves its module unchanged.</p>
+        <figure class="namespaces">
+          <figcaption>What can Orders use from Billing?</figcaption>
+          <code>App\Modules</code>
+          <ul>
+            <li><code>Orders</code>
+              <ul>
+                <li><code>CheckPayment</code></li>
+              </ul>
+            </li>
+            <li><code>Billing</code>
+              <ul>
+                <li><code>Facades\Billing</code> <span>✓ Public</span></li>
+                <li><code>Events\OrderPaid</code> <span>✓ Public</span></li>
+                <li><code>Attributes\TaxRate</code> <span>✓ Public</span></li>
+                <li><code>Models\Invoice</code> <span class="private">× Private</span></li>
+              </ul>
+            </li>
+          </ul>
+        </figure>
+        <p><code>exports</code> opens the same namespaces and their descendants in every module, including new ones.</p>
         <fieldset hidden>
           <legend>Optional exceptions</legend>
           <label>
@@ -93,7 +112,7 @@ return Billing::isPaid($orderId);</code></pre>
           </label>
           <label>
             <input id="factories" type="checkbox" aria-controls="config">
-            <span><strong>Skip database factories</strong>Only skip this rule. Other checks still run.</span>
+            <span><strong>Skip database factories</strong><code>exclude()</code> skips this rule for matching file paths. Other checks still run.</span>
           </label>
         </fieldset>
         <a class="more" href="rules.html#module_boundaries">Explore the rule and its limits →</a>
