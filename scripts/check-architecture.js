@@ -5,19 +5,11 @@ async page => {
   await page.waitForURL('**/architecture.html');
   await page.evaluate(() => document.fonts.ready);
 
-  const review = page.locator('.review');
-  for (const width of [320, 390, 521, 601, 850, 851, 1100, 1440]) {
-    await page.setViewportSize({ width, height: 900 });
-    const height = (await review.boundingBox()).height;
-    for (const [button, code] of [['Revision', 'Billing::isPaid'], ['AI draft', 'Invoice::where']]) {
-      await review.getByRole('button', { name: button }).click();
-      if (!(await review.locator('pre:visible').innerText()).includes(code)) {
-        throw new Error('Wrong example for ' + button);
-      }
-      if ((await review.boundingBox()).height !== height) {
-        throw new Error('Card height changed at ' + width);
-      }
-    }
+  const examples = page.locator('section:first-child pre:visible');
+  const code = await examples.allInnerTexts();
+  if (code.length !== 2 || !code[0].includes('Invoice::where') || !code[1].includes('Billing::isPaid') ||
+      !await page.locator('.namespaces .private').isVisible()) {
+    throw new Error('Expected the namespace tree and both payment checks on arrival');
   }
 
   await page.evaluate(() => {

@@ -6,10 +6,10 @@
   <meta name="theme-color" content="#f7f4ec" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#201e1b" media="(prefers-color-scheme: dark)">
   <title>Architecture for AI-assisted PHP development — Soda</title>
-  <meta name="description" content="Give AI agents a public API to follow. Check PHP module boundaries in code review and CI with Soda.">
+  <meta name="description" content="See which Billing classes Orders can import and enforce those boundaries by PHP namespace.">
   <link rel="canonical" href="https://cosmira.github.io/architecture.html">
   <meta property="og:title" content="Give AI agents clear module boundaries — Soda">
-  <meta property="og:description" content="See a private dependency fail, switch to an exported facade and configure the same check in your project.">
+  <meta property="og:description" content="See which Billing classes Orders can import and enforce those boundaries by PHP namespace.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://cosmira.github.io/architecture.html">
   <meta property="og:image" content="https://cosmira.github.io/assets/social-card.png">
@@ -47,58 +47,15 @@
       <a class="github" aria-label="GitHub" href="https://github.com/cosmira/soda"><svg aria-hidden="true"><use href="#github"/></svg> GitHub</a>
     </nav>
   </header>
-  <main id="main" class="wrap">
-    <section class="intro" aria-labelledby="headline">
-      <div>
-        <p class="eyebrow">Architecture · PHP</p>
-        <h1 id="headline">AI writes code.<br>You set the <em>boundaries.</em></h1>
-        <p class="lead">An agent checks payment by reading invoices directly. What breaks if Billing changes how it stores payments?</p>
-        <a class="button" href="#configure">Set up module boundaries <span aria-hidden="true">↓</span></a>
-      </div>
-      <div class="review" data-version="draft" role="group" aria-labelledby="review-title">
-        <div class="bar">
-          <strong id="review-title">Is this order paid?</strong>
-          <div class="switch" hidden role="group" aria-label="Compare implementations">
-            <button type="button" data-show="draft" aria-pressed="true">AI draft</button>
-            <button type="button" data-show="revision" aria-pressed="false">Revision</button>
-          </div>
+  <main id="main" class="wrap guide">
+    <section>
+      <div class="pair">
+        <div>
+          <p class="eyebrow">Architecture · Opt-in</p>
+          <h1>Keep invoice queries inside Billing.</h1>
+          <p class="lead">Orders needs to know if a customer paid. If Orders reads Billing’s tables directly, a column rename can break checkout.</p>
+          <p>Soda checks type references against the namespaces Billing shares. Here’s the same payment check inside <code>Orders\CheckPayment</code>.</p>
         </div>
-        <div class="map" aria-hidden="true">
-          <div class="module">Orders<small>CheckPayment</small></div>
-          <svg viewBox="0 0 100 120" preserveAspectRatio="none">
-            <path class="public" d="M0 60 H26 C54 60 41 32 70 32 H98 M89 26 L98 32 89 38"/>
-            <path class="private" d="M0 60 H26 C54 60 41 88 70 88 H98 M89 82 L98 88 89 94"/>
-          </svg>
-          <div class="target">
-            <b>Billing</b>
-            <div class="public">Facades <span>✓</span></div>
-            <div class="private">Models <span>×</span></div>
-          </div>
-        </div>
-        <div class="examples" aria-live="polite">
-          <div data-panel="draft">
-            <pre><code>use App\Modules\Billing\<mark>Models\Invoice</mark>;
-
-return Invoice::where('order_id', $orderId)
-    ->whereNotNull('paid_at')
-    ->exists();</code></pre>
-            <p class="verdict"><strong>× Private dependency</strong>Orders reads the <code>paid_at</code> column. Renaming it would break this query.</p>
-          </div>
-          <div data-panel="revision" inert>
-            <pre><code>use App\Modules\Billing\<mark>Facades\Billing</mark>;
-
-return Billing::isPaid($orderId);</code></pre>
-            <p class="verdict"><strong>✓ Exported API</strong>Billing can change how it stores payments without changing Orders.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="configure" class="setup" aria-labelledby="setup-title">
-      <div>
-        <p class="eyebrow">ModuleBoundaries · Opt-in</p>
-        <h2 id="setup-title">Namespaces set the boundaries.</h2>
-        <p>In <code>App\Modules\Billing\Models\Invoice</code>, the first name after <code>App\Modules</code> is the module. Move the file without changing its PHP namespace and it still belongs to Billing.</p>
         <figure class="namespaces">
           <figcaption>What can Orders use from Billing?</figcaption>
           <code>App\Modules</code>
@@ -118,6 +75,29 @@ return Billing::isPaid($orderId);</code></pre>
             </li>
           </ul>
         </figure>
+      </div>
+      <div class="pair">
+        <div class="file">
+          <div class="bar"><strong>× Blocked · private model</strong></div>
+          <pre><code>use App\Modules\Billing\Models\Invoice;
+
+return Invoice::where('order_id', $orderId)
+    ->whereNotNull('paid_at')
+    ->exists();</code></pre>
+        </div>
+        <div class="file">
+          <div class="bar"><strong>✓ Allowed · public facade</strong></div>
+          <pre><code>use App\Modules\Billing\Facades\Billing;
+
+return Billing::isPaid($orderId);</code></pre>
+        </div>
+      </div>
+    </section>
+    <section id="configure" class="setup" aria-labelledby="setup-title">
+      <div>
+        <p class="eyebrow">ModuleBoundaries · Opt-in</p>
+        <h2 id="setup-title">Namespaces set the boundaries.</h2>
+        <p>In <code>App\Modules\Billing\Models\Invoice</code>, the first name after <code>App\Modules</code> is the module. Move the file without changing its PHP namespace and it still belongs to Billing.</p>
         <p><code>exports</code> shares each listed namespace and its children across modules.</p>
         <a class="more" href="rules.html#module_boundaries">Explore the rule and its limits →</a>
       </div>
@@ -161,7 +141,6 @@ return Soda::configure()
         </div>
       </div>
     </section>
-
     <section class="workflow" aria-labelledby="workflow-title">
       <div>
         <p class="eyebrow">From prompt to pull request</p>
@@ -184,7 +163,6 @@ Run vendor/bin/soda quality before submitting changes. If Soda reports a private
 If none exists, explain the missing operation and propose a small public API. Keep the boundary in place. Run the relevant behavior tests after the change.</code></pre>
       </div>
     </section>
-
     <section class="related" aria-labelledby="related-title">
       <p class="eyebrow">Beyond module boundaries</p>
       <h2 id="related-title">What else can cross the line?</h2>

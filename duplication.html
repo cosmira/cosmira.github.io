@@ -6,10 +6,10 @@
   <meta name="theme-color" content="#f7f4ec" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#201e1b" media="(prefers-color-scheme: dark)">
   <title>Duplicate PHP methods — Soda</title>
-  <meta name="description" content="You need to ignore inactive members. One method looks for a user, another for a team. Will you remember to update both?">
+  <meta name="description" content="Compare invoice and receipt price formatting side by side. Enable DuplicateMethods and choose which files or methods to ignore.">
   <link rel="canonical" href="https://cosmira.github.io/duplication.html">
   <meta property="og:title" content="Duplicate PHP methods — Soda">
-  <meta property="og:description" content="You need to ignore inactive members. One method looks for a user, another for a team. Will you remember to update both?">
+  <meta property="og:description" content="Compare invoice and receipt price formatting side by side. Enable DuplicateMethods and choose which files or methods to ignore.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://cosmira.github.io/duplication.html">
   <meta property="og:image" content="https://cosmira.github.io/assets/social-card.png">
@@ -47,175 +47,54 @@
     </nav>
   </header>
   <main id="main" class="wrap guide">
-    <section class="intro" aria-labelledby="headline">
-      <div>
-        <p class="eyebrow">Duplication · Soda</p>
-        <h1 id="headline">Two searches. <em>One shared loop?</em></h1>
-        <p class="lead">You need to ignore inactive members. One method looks for a user, another for a team. Will you remember to update both?</p>
-        <a class="button" href="#explore">See a shared solution <span aria-hidden="true">↓</span></a>
-      </div>
-      <div class="review">
-        <div data-comparison>
-          <div class="bar">
-            <strong>Compare</strong>
-            <select aria-label="Compare" hidden>
-              <option value="0">Change field</option>
-              <option value="1">Rename variables</option>
-              <option value="2">Reformat</option>
-              <option value="3">Invert condition</option>
-              <option value="4">Raise to 93%</option>
-              <option value="5">Ignore Roster</option>
-            </select>
-          </div>
-          <div class="panes" aria-live="polite">
-            <div class="pane">
-              <div class="diff">
-                <b>Roster::hasUser</b>
-                <pre><code>if ($batch-&gt;where('user_id', $this-&gt;user_id)
-    -&gt;isNotEmpty()) {</code></pre>
-                <b>Roster::hasTeam</b>
-                <pre><code>if ($group-&gt;where('<mark>team_id</mark>', $this-&gt;<mark>team_id</mark>)
-    -&gt;isNotEmpty()) {</code></pre>
-              </div>
-              <p class="outcome"><strong>92% · Match</strong>Only the key and its property differ. That leaves 23 of 25 syntax nodes alike, above the 90% threshold.</p>
-            </div>
-            <div class="pane" inert>
-              <div class="diff">
-                <b>Roster::hasUser</b>
-                <pre><code>if ($batch-&gt;where('user_id', $this-&gt;user_id)
-    -&gt;isNotEmpty()) {</code></pre>
-                <b>Roster::includesUser</b>
-                <pre><code>if ($group-&gt;where('user_id', $this-&gt;user_id)
-    -&gt;isNotEmpty()) {</code></pre>
-              </div>
-              <p class="outcome"><strong>100% · Match</strong>The method, parameter and loop variable have different names. Each variable still plays the same role.</p>
-            </div>
-            <div class="pane" inert>
-              <div class="diff">
-                <b>Roster::hasUser</b>
-                <pre><code>if ($batch-&gt;where('user_id', $this-&gt;user_id)
-    -&gt;isNotEmpty()) {</code></pre>
-                <b>Roster::includesUser</b>
-                <pre><code>if ($group-&gt;where('user_id', $this-&gt;user_id)
-    -&gt;isNotEmpty())
-{</code></pre>
-              </div>
-              <p class="outcome"><strong>100% · Match</strong>Moving the opening brace onto its own line leaves the syntax tree unchanged.</p>
-            </div>
-            <div class="pane" inert>
-              <div class="diff">
-                <b>Roster::hasUser</b>
-                <pre><code>if ($batch-&gt;where('user_id', $this-&gt;user_id)
-    -&gt;isNotEmpty()) {</code></pre>
-                <b>Roster::hasBatchWithoutUser</b>
-                <pre><code>if (<mark>!</mark> $group-&gt;where('user_id', $this-&gt;user_id)
-    -&gt;isNotEmpty()) {</code></pre>
-              </div>
-              <p class="outcome"><strong>No match</strong>The second method now succeeds on a batch with no matching user. The added ! changes the decision.</p>
-            </div>
-            <div class="pane" inert>
-              <div class="diff">
-                <b>Roster::hasUser</b>
-                <pre><code>if ($batch-&gt;where('user_id', $this-&gt;user_id)
-    -&gt;isNotEmpty()) {</code></pre>
-                <b>Roster::hasTeam</b>
-                <pre><code>if ($group-&gt;where('<mark>team_id</mark>', $this-&gt;<mark>team_id</mark>)
-    -&gt;isNotEmpty()) {</code></pre>
-              </div>
-              <p class="outcome"><strong>Below threshold</strong>The same 92% pair drops out when the required minimum rises to 93%.</p>
-            </div>
-            <div class="pane" inert>
-              <div class="diff">
-                <b>Roster::hasUser</b>
-                <pre><code>if ($batch-&gt;where('user_id', $this-&gt;user_id)
-    -&gt;isNotEmpty()) {</code></pre>
-                <b>Roster::includesUser</b>
-                <pre><code>if ($group-&gt;where('user_id', $this-&gt;user_id)
-    -&gt;isNotEmpty()) {</code></pre>
-              </div>
-              <p class="outcome"><strong>Skipped</strong>With <code>ignore: ['Roster']</code>, Soda skips this class for the duplicate check. Other rules still run.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-    <section id="explore" class="setup">
-      <div>
-        <p class="eyebrow">Soda 2.3 · Recorded results</p>
-        <h2>Count only active members.</h2>
-        <p>If both searches use the same definition of active, move the loop into one private method. Pass in <code>user_id</code> or <code>team_id</code> and the ID to find.</p>
-        <p>If teams get a grace period and users lose access immediately, keep those decisions separate.</p>
-        <p>Soda compares the complete methods. The example above shows just the decision inside the loop.</p>
-      </div>
-      <div class="file">
-        <div class="bar"><strong>One shared policy · active memberships</strong></div>
-        <pre><code>private function hasActiveMember(
-    array $batches,
-    string $key,
-    int $id,
-): bool {
-    foreach ($batches as $batch) {
-        if ($batch-&gt;where($key, $id)
-            <mark>-&gt;where('active', true)</mark>
-            -&gt;isNotEmpty()) {
-            return true;
-        }
-    }
-
-    return false;
-}</code></pre>
-      </div>
-    </section>
-    <details class="source">
-      <summary>View both original methods in Roster.php</summary>
-      <div class="file">
-        <div class="bar">
-          <strong>Roster.php · Change field</strong>
-          <button type="button" data-copy="roster" hidden>Copy</button>
-        </div>
-        <pre><code id="roster">&lt;?php
-
-final class Roster
+    <section>
+      <p class="eyebrow">Duplication · Opt-in</p>
+      <h1>Different names. Same price formatter.</h1>
+      <p class="lead">You’re changing “Free” to “$0.00” on invoices. Soda points you to the receipt too, even though its author renamed the method and the parameter.</p>
+      <div class="pair prices">
+        <div class="file">
+          <div class="bar"><strong>Prices · invoice</strong></div>
+          <pre><code id="invoice">public function invoice(int $cents): string
 {
-    public function __construct(
-        private int $user_id,
-        private int $team_id,
-    ) {}
-
-    public function hasUser(array $batches): bool
-    {
-        foreach ($batches as $batch) {
-            if ($batch
-                -&gt;where('user_id', $this-&gt;user_id)
-                -&gt;isNotEmpty()) {
-                return true;
-            }
-        }
-
-        return false;
+    if ($cents === 0) {
+        return 'Free';
     }
 
-    public function hasTeam(array $groups): bool
-    {
-        foreach ($groups as $group) {
-            if ($group
-                -&gt;where('team_id', $this-&gt;team_id)
-                -&gt;isNotEmpty()) {
-                return true;
-            }
-        }
+    $price = number_format(
+        abs($cents) / 100, 2
+    );
 
-        return false;
-    }
+    return $cents &lt; 0
+        ? '-$'.$price
+        : '$'.$price;
 }</code></pre>
+        </div>
+        <div class="file">
+          <div class="bar"><strong>Prices · receipt</strong></div>
+          <pre><code id="receipt">public function receipt(int $amount): string
+{
+    if ($amount === 0) {
+        return 'Free';
+    }
+
+    $price = number_format(
+        abs($amount) / 100, 2
+    );
+
+    return $amount &lt; 0
+        ? '-$'.$price
+        : '$'.$price;
+}</code></pre>
+        </div>
       </div>
-    </details>
+      <p class="result" id="explore"><strong>100% match</strong> If both documents should always display prices the same way, move the formatting into one private method. If receipts need different wording, keep them separate.</p>
+    </section>
     <section class="workflow">
       <div>
         <p class="eyebrow">Opt-in · DuplicateMethods</p>
         <h2>Add it to your checks.</h2>
         <p>Save this as <code>soda.php</code>, adjust the source path and run <code>vendor/bin/soda quality</code>. The standard bundle stays active.</p>
-        <p>Defaults require two methods, at least 15 syntax nodes per method and 90% similarity between every pair. A consistent rename costs nothing. Changing control flow prevents a match.</p>
+        <p>Defaults require two methods, at least 15 syntax nodes per method and 90% similarity between every pair. A consistent rename costs nothing. Other edits can lower the score. For example, <a href="https://github.com/cosmira/soda/blob/v2.3.0/docs/rules/duplicate_methods.md#examples">changing both a field key and a property</a> scores 92% in a collection search. Changing control flow prevents a match.</p>
       </div>
       <div class="file">
         <div class="bar">

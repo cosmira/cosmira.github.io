@@ -27,7 +27,7 @@ playwright-cli run-code --filename=scripts/check-demo.js
 playwright-cli close
 ```
 
-Run `playwright-cli run-code --filename=scripts/check-architecture.js` from the homepage before closing the browser to check the Architecture menu link, both payment examples, stable card height and all four combinations of copied configuration.
+Run `playwright-cli run-code --filename=scripts/check-architecture.js` from the homepage before closing the browser to check the Architecture menu link, both payment examples, the namespace tree and all four combinations of copied configuration.
 
 ## Feature guides and research
 
@@ -42,4 +42,4 @@ playwright-cli run-code --filename=scripts/check-guides.js
 playwright-cli close
 ```
 
-The Python check uses the same Soda checkout as the catalog check. It replays the delivery task and duplicate examples and counts majority votes from the published Symfony review. The browser check visits the menu and guides at three widths, exercises the comparisons and checks copied snippets without writing to the system clipboard.
+The Python check uses the same Soda checkout as the catalog check. It replays the PHP examples and counts majority votes from the published Symfony review. The browser check visits the menu and guides at three widths, checks that examples are visible and highlighted on arrival and checks copied snippets without writing to the system clipboard.

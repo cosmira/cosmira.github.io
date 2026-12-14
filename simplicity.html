@@ -6,10 +6,10 @@
   <meta name="theme-color" content="#f7f4ec" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#201e1b" media="(prefers-color-scheme: dark)">
   <title>Simpler PHP call paths — Soda</title>
-  <meta name="description" content="Four classes pass the same order along. Now a customer pastes an address with extra spaces. Which class should trim them?">
+  <meta name="description" content="Trace an invoice download through a class that just passes the path along. See when the extra step earns its place.">
   <link rel="canonical" href="https://cosmira.github.io/simplicity.html">
   <meta property="og:title" content="Simpler PHP call paths — Soda">
-  <meta property="og:description" content="Four classes pass the same order along. Now a customer pastes an address with extra spaces. Which class should trim them?">
+  <meta property="og:description" content="Trace an invoice download through a class that just passes the path along. See when the extra step earns its place.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://cosmira.github.io/simplicity.html">
   <meta property="og:image" content="https://cosmira.github.io/assets/social-card.png">
@@ -47,112 +47,42 @@
     </nav>
   </header>
   <main id="main" class="wrap guide">
-    <section class="intro" aria-labelledby="headline">
-      <div>
-        <p class="eyebrow">Simplicity · Soda</p>
-        <h1 id="headline">How many steps to <em>save an order?</em></h1>
-        <p class="lead">Four classes pass the same order along. Now a customer pastes an address with extra spaces. Which class should trim them?</p>
-        <a class="button" href="#explore">Review the shortcut <span aria-hidden="true">↓</span></a>
-      </div>
-      <div class="review">
-        <div data-comparison data-sync="saving">
-          <div class="bar">
-            <strong>Call path</strong>
-            <div class="switch" hidden>
-              <button type="button" data-option="0" aria-pressed="true">Original</button>
-              <button type="button" data-option="1" aria-pressed="false">Trim address</button>
-              <button type="button" data-option="2" aria-pressed="false">Simplify</button>
-            </div>
-          </div>
-          <div class="panes" aria-live="polite">
-            <div class="pane">
-              <ol class="flow">
-                <li><code>Checkout</code><span>forwards</span></li>
-                <li><code>OrderService</code><span>forwards</span></li>
-                <li><code>OrderManager</code><span>forwards</span></li>
-                <li><code>OrderSaver</code><span>forwards</span></li>
-                <li><code>OrderRepository</code><span>persists</span></li>
-              </ol>
-              <p class="outcome"><strong>4 forwards · standard limit 3</strong>Four methods pass the same order along before anyone saves it.</p>
-            </div>
-            <div class="pane" inert>
-              <ol class="flow">
-                <li><code>Checkout</code><span>forwards</span></li>
-                <li><code>OrderService</code><span>forwards</span></li>
-                <li><code>OrderManager</code><span>forwards</span></li>
-                <li><code>OrderSaver</code><span class="action">trims address</span></li>
-                <li><code>OrderRepository</code><span>persists</span></li>
-              </ol>
-              <p class="outcome"><strong>3 forwards · keep OrderSaver</strong>OrderSaver trims the shipping address. Removing it would leave extra spaces in the database.</p>
-            </div>
-            <div class="pane" inert>
-              <ol class="flow">
-                <li><code>OrderSaver</code><span class="action">trims address</span></li>
-                <li><code>OrderRepository</code><span>persists</span></li>
-              </ol>
-              <p class="outcome"><strong>0 forwards · address still trimmed</strong>The caller now uses OrderSaver directly. No other class has to mirror its save method.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-    <section id="explore" class="setup">
-      <div>
-        <p class="eyebrow">Review the responsibility</p>
-        <h2>What reaches the database?</h2>
-        <p>A customer pastes <code class="literal">"  12 Oak St  "</code> into checkout. Originally, every class passed the spaces straight through.</p>
-        <p>Select “Trim address” to fix the input in OrderSaver. Then select “Simplify” to remove the three classes that only passed the order along.</p>
-      </div>
-      <div class="file">
-        <div data-comparison data-sync="saving">
-          <div class="bar">
-            <strong>Save order</strong>
-            <div class="switch" hidden>
-              <button type="button" data-option="0" aria-pressed="true">Original</button>
-              <button type="button" data-option="1" aria-pressed="false">Trim address</button>
-              <button type="button" data-option="2" aria-pressed="false">Simplify</button>
-            </div>
-          </div>
-          <div class="panes" aria-live="polite">
-            <div class="pane">
-              <pre><code>public function save(Order $order): void
+    <section>
+      <p class="eyebrow">Simplicity · Standard</p>
+      <h1>Skip a step in every download.</h1>
+      <p class="lead">Follow an invoice download. One class takes a path, passes it on unchanged and returns the very same file.</p>
+      <div class="route">Controller <span>→</span> <del>InvoiceDownloads</del> <span>→</span> Storage</div>
+      <div class="pair">
+        <div class="file">
+          <div class="bar"><strong>The entire wrapper</strong></div>
+          <pre><code id="wrapper">final class InvoiceDownloads
 {
-    $this-&gt;next-&gt;save($order);
-}</code></pre>
-              <p class="outcome"><strong>Stored address</strong><code class="literal">"  12 Oak St  "</code> · Spaces preserved</p>
-            </div>
-            <div class="pane" inert>
-              <pre><code>public function save(Order $order): void
-{
-    $clean = $order-&gt;withTrimmedAddress();
-    $this-&gt;next-&gt;save($clean);
-}</code></pre>
-              <p class="outcome"><strong>Stored address</strong><code>"12 Oak St"</code> · Spaces removed</p>
-            </div>
-            <div class="pane" inert>
-              <pre><code>// At the call site
-$saver-&gt;save($order);
+    public function __construct(
+        private Storage $storage,
+    ) {}
 
-// Inside OrderSaver::save()
-$clean = $order-&gt;withTrimmedAddress();
-$this-&gt;next-&gt;save($clean);</code></pre>
-              <p class="outcome"><strong>Check the result</strong>The repository still receives “12 Oak St” exactly once.</p>
-            </div>
+    public function download(
+        string $path,
+    ): File
+    {
+        return $this-&gt;storage
+            -&gt;download($path);
+    }
+}</code></pre>
+        </div>
+        <div>
+          <h2>Call storage directly.</h2>
+          <p>Soda flags the class because every call goes straight through. If you control its callers, inject the same storage service into the controller.</p>
+          <div class="file">
+            <div class="bar"><strong>Controller</strong></div>
+            <pre><code id="direct">return $storage-&gt;download($path);</code></pre>
           </div>
         </div>
       </div>
     </section>
-    <section class="workflow">
-      <div>
-        <p class="eyebrow">Beyond delegation</p>
-        <h2>Who relies on this contract?</h2>
-        <p>A package may expose an interface to callers outside the scanned code. Check downstream usage before deleting it. A factory that chooses an implementation or validates input also earns its place.</p>
-      </div>
-      <ul class="checks">
-        <li><a href="rules.html#no_redundant_local_interfaces">Unused local interfaces</a> Look for a real type consumer.</li>
-        <li><a href="rules.html#no_trivial_factories">Trivial factories</a> Check what construction adds.</li>
-        <li><a href="rules.html#no_empty_local_interfaces">Empty interfaces</a> Check how marker types are used.</li>
-      </ul>
+    <section id="explore" class="pair">
+      <h2>When would you keep it?</h2>
+      <p>If InvoiceDownloads checks that the invoice belongs to the customer, removing it would bypass authorization. Keep that check and test that a different customer cannot download the file.</p>
     </section>
     <section class="related" aria-label="Further reading">
       <p class="eyebrow">Keep exploring</p>

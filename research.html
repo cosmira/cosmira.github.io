@@ -6,10 +6,10 @@
   <meta name="theme-color" content="#f7f4ec" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#201e1b" media="(prefers-color-scheme: dark)">
   <title>Soda research and evidence — Soda</title>
-  <meta name="description" content="Three AI reviewers compared 76 pairs of messages with the version labels hidden. How often did the message give them a useful next step?">
+  <meta name="description" content="Three AI reviewers rated advice on 76 Symfony findings. Compare the votes for each rule in Soda 2.2 and 2.3.">
   <link rel="canonical" href="https://cosmira.github.io/research.html">
   <meta property="og:title" content="Soda research and evidence — Soda">
-  <meta property="og:description" content="Three AI reviewers compared 76 pairs of messages with the version labels hidden. How often did the message give them a useful next step?">
+  <meta property="og:description" content="Three AI reviewers rated advice on 76 Symfony findings. Compare the votes for each rule in Soda 2.2 and 2.3.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://cosmira.github.io/research.html">
   <meta property="og:image" content="https://cosmira.github.io/assets/social-card.png">
@@ -47,96 +47,38 @@
     </nav>
   </header>
   <main id="main" class="wrap guide">
-    <section class="intro" aria-labelledby="headline">
-      <div>
-        <p class="eyebrow">Research · Soda</p>
-        <h1 id="headline">Did the advice <em>get better?</em></h1>
-        <p class="lead">Three AI reviewers compared 76 pairs of messages with the version labels hidden. How often did the message give them a useful next step?</p>
-        <a class="button" href="#explore">See how we measured <span aria-hidden="true">↓</span></a>
-      </div>
-      <div class="review">
-        <div data-comparison>
-          <div class="bar">
-            <strong>Symfony sample</strong>
-            <select aria-label="Symfony sample" hidden>
-              <option value="0">All messages</option>
-              <option value="1">Mode parameters</option>
-              <option value="2">Duplicate methods</option>
-              <option value="3">Reflection</option>
-            </select>
+    <section>
+      <div class="pair">
+        <div>
+          <p class="eyebrow">Research · Blind review on Symfony</p>
+          <h1>63 of 76 messages gave a useful next step.</h1>
+          <p class="lead">Three AI reviewers rated the same findings with version labels hidden. A message counted as useful when at least two reviewers agreed.</p>
+        </div>
+        <div class="chart">
+          <div>
+            <strong>Soda 2.2</strong><b>23 / 76</b>
           </div>
-          <div class="panes" aria-live="polite">
-            <div class="pane">
-              <div class="chart">
-                <div>
-                  <strong>Soda 2.2</strong><b>23 / 76</b>
-                </div>
-                <div class="track">
-                  <span style="width: 30.26%"></span>
-                </div>
-                <div>
-                  <strong>Soda 2.3</strong><b>63 / 76</b>
-                </div>
-                <div class="track">
-                  <span style="width: 82.89%"></span>
-                </div>
-              </div>
-              <p class="outcome"><strong>Useful messages · majority vote</strong>83% useful in 2.3. We missed our 95% target. The remaining 13 messages were neutral.</p>
-            </div>
-            <div class="pane" inert>
-              <div class="chart">
-                <div>
-                  <strong>Soda 2.2</strong><b>2 / 20</b>
-                </div>
-                <div class="track">
-                  <span style="width: 10.00%"></span>
-                </div>
-                <div>
-                  <strong>Soda 2.3</strong><b>20 / 20</b>
-                </div>
-                <div class="track">
-                  <span style="width: 100.00%"></span>
-                </div>
-              </div>
-              <p class="outcome"><strong>Useful messages · majority vote</strong>Only two signatures warranted a split. Asking who controls the signature helped reviewers assess the other 18.</p>
-            </div>
-            <div class="pane" inert>
-              <div class="chart">
-                <div>
-                  <strong>Soda 2.2</strong><b>21 / 21</b>
-                </div>
-                <div class="track">
-                  <span style="width: 100.00%"></span>
-                </div>
-                <div>
-                  <strong>Soda 2.3</strong><b>21 / 21</b>
-                </div>
-                <div class="track">
-                  <span style="width: 100.00%"></span>
-                </div>
-              </div>
-              <p class="outcome"><strong>Useful messages · majority vote</strong>Both versions gave useful advice on all 21 sampled pairs.</p>
-            </div>
-            <div class="pane" inert>
-              <div class="chart">
-                <div>
-                  <strong>Soda 2.2</strong><b>0 / 35</b>
-                </div>
-                <div class="track">
-                  <span style="width: 0.00%"></span>
-                </div>
-                <div>
-                  <strong>Soda 2.3</strong><b>22 / 35</b>
-                </div>
-                <div class="track">
-                  <span style="width: 62.86%"></span>
-                </div>
-              </div>
-              <p class="outcome"><strong>Useful messages · majority vote</strong>All 13 neutral messages concerned reflection. A lookup can follow a method_exists() check.</p>
-            </div>
+          <div class="track">
+            <span style="width: 30.26%"></span>
+          </div>
+          <div>
+            <strong>Soda 2.3</strong><b>63 / 76</b>
+          </div>
+          <div class="track">
+            <span style="width: 82.89%"></span>
           </div>
         </div>
       </div>
+      <table>
+        <caption>Messages rated useful by rule</caption>
+        <thead><tr><th>Rule</th><th>Soda 2.2</th><th>Soda 2.3</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Mode parameters</th><td><b>2 / 20</b></td><td><b>20 / 20</b></td></tr>
+          <tr><th scope="row">Duplicate methods</th><td><b>21 / 21</b></td><td><b>21 / 21</b></td></tr>
+          <tr><th scope="row">Reflection</th><td><b>0 / 35</b></td><td><b>22 / 35</b></td></tr>
+        </tbody>
+      </table>
+      <p>Soda 2.3 reached 83%, below our 95% target. All 13 neutral ratings concerned reflection.</p>
     </section>
     <section id="explore" class="setup">
       <div>
@@ -156,28 +98,6 @@
           <li><code>No majority</code><span>2 pairs</span></li>
         </ol>
         <p class="outcome"><strong>What the sample can tell us</strong>These votes measure advice on three sampled rules. They cannot establish a product-wide false positive rate or predict developer speed.</p>
-      </div>
-    </section>
-    <section class="workflow">
-      <div>
-        <p class="eyebrow">A decision we changed · 2.2</p>
-        <h2>Why keep two exits?</h2>
-        <p>In 28 of 242 guard rewrites, combining the checks triggered more findings elsewhere. Here, you might want to log a suspended account but silently skip a paid invoice.</p>
-        <p>We made <a href="rules.html#prefer_combined_guards">guard merging</a> optional and kept the existing limits.</p>
-      </div>
-      <div class="file">
-        <div class="bar">
-          <strong>Sending a payment reminder</strong>
-        </div>
-        <pre><code>if ($account-&gt;isSuspended()) {
-    return;
-}
-
-if ($invoice-&gt;isPaid()) {
-    return;
-}
-
-$invoice-&gt;sendReminder();</code></pre>
       </div>
     </section>
     <section class="notes">

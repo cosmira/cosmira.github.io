@@ -6,10 +6,10 @@
   <meta name="theme-color" content="#f7f4ec" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#201e1b" media="(prefers-color-scheme: dark)">
   <title>Readable PHP — Soda</title>
-  <meta name="description" content="Start with an email that must go into a queue. Which call makes that clear? Choose A or B, then try another example.">
+  <meta name="description" content="Replace an ambiguous export flag with calls that tell you which file you get.">
   <link rel="canonical" href="https://cosmira.github.io/readability.html">
   <meta property="og:title" content="Readable PHP — Soda">
-  <meta property="og:description" content="Start with an email that must go into a queue. Which call makes that clear? Choose A or B, then try another example.">
+  <meta property="og:description" content="Replace an ambiguous export flag with calls that tell you which file you get.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://cosmira.github.io/readability.html">
   <meta property="og:image" content="https://cosmira.github.io/assets/social-card.png">
@@ -47,167 +47,29 @@
     </nav>
   </header>
   <main id="main" class="wrap guide">
-    <section class="intro" aria-labelledby="headline">
-      <div>
-        <p class="eyebrow">Readability · Soda</p>
-        <h1 id="headline">Can you read <em>the call?</em></h1>
-        <p class="lead">Start with an email that must go into a queue. Which call makes that clear? Choose A or B, then try another example.</p>
-        <a class="button" href="#explore">Review the trade-offs <span aria-hidden="true">↓</span></a>
+    <section>
+      <p class="eyebrow">Readability · Standard</p>
+      <h1>Which call downloads a PDF?</h1>
+      <div class="calls">
+        <div><code>$report-&gt;export(true);</code><span>→</span><code>$report-&gt;toCsv();</code></div>
+        <div><code>$report-&gt;export(false);</code><span>→</span><code>$report-&gt;toPdf();</code></div>
       </div>
-      <div class="review">
-        <div data-comparison>
-          <div class="bar">
-            <strong>Your pick</strong>
-            <select aria-label="Your pick" hidden>
-              <option value="0">Flag</option>
-              <option value="1">Early exit</option>
-              <option value="2">Naming</option>
-              <option value="3">Nesting</option>
-              <option value="4">Comments</option>
-            </select>
-          </div>
-          <div class="panes" aria-live="polite">
-            <div class="pane">
-              <div class="vote">
-                <button type="button" disabled><b>A</b><code>$mailer-&gt;deliver($email, true);</code></button>
-                <button type="button" disabled><b>B</b><code>$mailer-&gt;enqueue($email);</code></button>
-              </div>
-              <div class="answer" aria-live="polite">
-                <p>Choose A or B to reveal the reasoning.</p>
-                <div inert>
-                  <b>Our take · B</b> The name tells us the email goes into a queue. The flag could just as easily mean “send now”.
-                  <a class="more" href="rules.html#no_mode_parameters">Mode parameters</a> · <a class="more" href="rules.html#no_boolean_parameters">Boolean flags</a>
-                </div>
-              </div>
-            </div>
-            <div class="pane" inert>
-              <div class="vote">
-                <button type="button" disabled><b>A</b><code>if (! $order-&gt;isPaid()) {
-    return;
-}
-
-$order-&gt;ship();</code></button>
-                <button type="button" disabled><b>B</b><code>if ($order-&gt;isPaid()) {
-    $order-&gt;ship();
-}</code></button>
-              </div>
-              <div class="answer" aria-live="polite">
-                <p>Choose A or B to reveal the reasoning.</p>
-                <div inert>
-                  <b>Our take · Either</b> Both work at the end of a method. If later code must run for unpaid orders too, an early return would skip it.
-                  <a class="more" href="rules.html#max_control_nesting">Related rule →</a>
-                </div>
-              </div>
-            </div>
-            <div class="pane" inert>
-              <div class="vote">
-                <button type="button" disabled><b>A</b><code>$post-&gt;isPubliclyVisible()</code></button>
-                <button type="button" disabled><b>B</b><code>$post-&gt;check()</code></button>
-              </div>
-              <div class="answer" aria-live="polite">
-                <p>Choose A or B to reveal the reasoning.</p>
-                <div inert>
-                  <b>Our take · A</b> Does check() validate the post or decide who can see it? The first name answers that question.
-                  <a class="more" href="rules.html#boolean_methods_without_prefix">Related rule →</a>
-                </div>
-              </div>
-            </div>
-            <div class="pane" inert>
-              <div class="vote">
-                <button type="button" disabled><b>A</b><code>if ($ready) {
-    if ($paid) {
-        ship();
-    }
-}</code></button>
-                <button type="button" disabled><b>B</b><code>if ($ready &amp;&amp; $paid) {
-    ship();
-}</code></button>
-              </div>
-              <div class="answer" aria-live="polite">
-                <p>Choose A or B to reveal the reasoning.</p>
-                <div inert>
-                  <b>Our take · B</b> Both checks guard shipping. One short condition keeps the order of checks and removes a level of nesting.
-                  <a class="more" href="rules.html#prefer_combined_conditions">Related rule →</a>
-                </div>
-              </div>
-            </div>
-            <div class="pane" inert>
-              <div class="vote">
-                <button type="button" disabled><b>A</b><code>/** Stores the token. */
-private string $token;</code></button>
-                <button type="button" disabled><b>B</b><code>/** Rotated after each login. */
-private string $token;</code></button>
-              </div>
-              <div class="answer" aria-live="polite">
-                <p>Choose A or B to reveal the reasoning.</p>
-                <div inert>
-                  <b>Our take · B</b> Only the second comment tells you when a saved token stops working. Verify that promise with a test.
-                  <a class="more" href="rules.html#no_vacuous_docblocks">Related rule →</a>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+      <p class="lead">With a flag, you have to open <code>export()</code> to find out. With named methods, you can check both formats right in the controller.</p>
     </section>
-    <section id="explore" class="setup">
+    <section class="pair" id="explore">
       <div>
-        <p class="eyebrow">Human review</p>
-        <h2>Two exits. Two reasons.</h2>
-        <p>Suppose we need to log blocked authors but skip drafts silently. With separate guards, we can log only the first exit. A combined guard loses that distinction.</p>
-        <p>Try “Add logging” and check the outcomes.</p>
-        <ul class="expectations">
-          <li>Suspended author → log and stop.</li>
-          <li>Active author with a draft → stop silently.</li>
-          <li>Active author with a ready post → publish.</li>
-        </ul>
+        <h2>Is the flag choosing an action?</h2>
+        <p>Soda’s <a href="rules.html#no_mode_parameters">mode parameter check</a> looks at the method body. Here the flag selects two different operations. Expose both methods and update the callers before removing <code>export()</code>.</p>
+        <p>Keep a setter like <code>setVisible($visible)</code> when it simply stores a value.</p>
       </div>
       <div class="file">
-        <div data-comparison>
-          <div class="bar">
-            <strong>Publishing</strong>
-            <div class="switch" hidden>
-              <button type="button" data-option="0" aria-pressed="true">Separate</button>
-              <button type="button" data-option="1" aria-pressed="false">Combined</button>
-              <button type="button" data-option="2" aria-pressed="false">Add logging</button>
-            </div>
-          </div>
-          <div class="panes" aria-live="polite">
-            <div class="pane">
-              <pre><code>if ($author-&gt;isSuspended()) {
-    return;
-}
-
-if ($post-&gt;isDraft()) {
-    return;
-}
-
-$post-&gt;publish();</code></pre>
-              <p class="outcome"><strong>Log only suspended authors</strong>Add the log call before the first return. Drafts stay silent.</p>
-            </div>
-            <div class="pane" inert>
-              <pre><code>if ($author-&gt;isSuspended() || $post-&gt;isDraft()) {
-    return;
-}
-
-$post-&gt;publish();</code></pre>
-              <p class="outcome"><strong>One shared exit</strong>A log call here would also record ordinary drafts.</p>
-            </div>
-            <div class="pane" inert>
-              <pre><code>if ($author-&gt;isSuspended()) {
-    <mark>$audit-&gt;blocked($author);</mark>
-    return;
-}
-
-if ($post-&gt;isDraft()) {
-    return;
-}
-
-$post-&gt;publish();</code></pre>
-              <p class="outcome"><strong>One line changes</strong>A draft by an active author still produces no log entry.</p>
-            </div>
-          </div>
-        </div>
+        <div class="bar"><strong>Report.php</strong></div>
+        <pre><code id="export">public function export(bool $csv): string
+{
+    return $csv
+        ? $this-&gt;toCsv()
+        : $this-&gt;toPdf();
+}</code></pre>
       </div>
     </section>
     <section class="workflow">
@@ -221,13 +83,6 @@ $post-&gt;publish();</code></pre>
         <li><a href="rules.html#prefer_combined_conditions">Nested conditions</a> Standard</li>
         <li><a href="rules.html#max_cognitive_complexity">Cognitive complexity</a> Research</li>
       </ul>
-    </section>
-    <section class="related" aria-label="Further reading">
-      <p class="eyebrow">Keep exploring</p>
-      <div class="links">
-        <a href="research.html"><span>Research</span><strong>See the evidence <span aria-hidden="true">↗</span></strong>Explore the results behind rule changes.</a>
-        <a href="rules.html#no_mode_parameters"><span>Standard</span><strong>Make actions explicit <span aria-hidden="true">↗</span></strong>Find arguments that choose between operations.</a>
-      </div>
     </section>
     <p class="copy-status" role="status"></p>
   </main>

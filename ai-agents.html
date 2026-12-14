@@ -6,10 +6,10 @@
   <meta name="theme-color" content="#f7f4ec" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#201e1b" media="(prefers-color-scheme: dark)">
   <title>AI agents and PHP code review — Soda</title>
-  <meta name="description" content="The welcome email should wait for a worker. Soda catches a confusing flag. A test catches an email sent too soon.">
+  <meta name="description" content="Copy project instructions for Codex, Claude Code or Cursor and test a change to welcome email delivery.">
   <link rel="canonical" href="https://cosmira.github.io/ai-agents.html">
   <meta property="og:title" content="AI agents and PHP code review — Soda">
-  <meta property="og:description" content="The welcome email should wait for a worker. Soda catches a confusing flag. A test catches an email sent too soon.">
+  <meta property="og:description" content="Copy project instructions for Codex, Claude Code or Cursor and test a change to welcome email delivery.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://cosmira.github.io/ai-agents.html">
   <meta property="og:image" content="https://cosmira.github.io/assets/social-card.png">
@@ -46,121 +46,17 @@
       <a class="github" aria-label="GitHub" href="https://github.com/cosmira/soda"><svg aria-hidden="true"><use href="#github"/></svg> GitHub</a>
     </nav>
   </header>
-  <main id="main" class="wrap guide agents">
-    <section class="intro" aria-labelledby="headline">
-      <div>
-        <p class="eyebrow">AI Agents · Soda</p>
-        <h1 id="headline">Did your agent <em>queue the email?</em></h1>
-        <p class="lead">The welcome email should wait for a worker. Soda catches a confusing flag. A test catches an email sent too soon.</p>
-        <a class="button" href="#explore">Get the checklist <span aria-hidden="true">↓</span></a>
-      </div>
-      <div class="review">
-        <div data-comparison>
-          <div class="bar">
-            <strong>Welcome email</strong>
-            <div class="switch" hidden>
-              <button type="button" data-option="0" aria-pressed="true">AI draft</button>
-              <button type="button" data-option="1" aria-pressed="false">Soda</button>
-              <button type="button" data-option="2" aria-pressed="false">Revision</button>
-            </div>
-          </div>
-          <div class="panes" aria-live="polite">
-            <div class="pane">
-              <pre><code>&lt;?php
-
-function deliver(
-    Message $message,
-    bool $queued,
-): Receipt {
-    return $queued
-        ? $message-&gt;enqueue()
-        : $message-&gt;send();
-}</code></pre>
-              <p class="outcome"><strong>What does true mean?</strong><code>deliver($email, true)</code><br>Queue it or send it now?</p>
-            </div>
-            <div class="pane" inert>
-              <pre data-language="bash"><code><b>vendor/bin/soda</b> quality src/
-
-src/Example.php · line 7
-<b>no_mode_parameters</b>
-
-$queued selects between
-send() and enqueue().</code></pre>
-              <p class="outcome"><strong>1 finding · Exit 1</strong>The task only calls for a queue. Remove the flag and call <code>enqueue()</code> directly.</p>
-            </div>
-            <div class="pane" inert>
-              <pre><code>&lt;?php
-
-function notify(
-    Message $message,
-): Receipt {
-    return $message-&gt;enqueue();
-}</code></pre>
-              <p class="outcome"><strong>0 findings · Exit 0</strong>The agent removed the flag. Now check that the email actually waits in the queue.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-    <section class="setup delivery" aria-labelledby="test-heading">
-      <div>
-        <p class="eyebrow">The behavior test</p>
-        <h2 id="test-heading">Both pass Soda. Only one waits.</h2>
-        <p>The customer should receive one welcome email after the queue worker runs. Sending it during signup would slow down the request.</p>
-        <p>Switch the call inside <code>notify()</code> to compare the recorded results. The test expects one queued email and zero immediate sends.</p>
-      </div>
-      <div class="file" data-comparison>
-        <div class="bar">
-          <strong>notify()</strong>
-          <div class="switch" hidden>
-            <button type="button" data-option="0" aria-pressed="true">send()</button>
-            <button type="button" data-option="1" aria-pressed="false">enqueue()</button>
-          </div>
-        </div>
-        <div class="panes" aria-live="polite">
-          <div class="pane">
-            <pre><code>return $message-&gt;send();</code></pre>
-            <dl class="counts">
-              <div><dt>Queued</dt><dd>0</dd></div>
-              <div><dt>Sent now</dt><dd>1</dd></div>
-            </dl>
-            <p class="outcome"><strong class="failed">× Test failed</strong>The email went out before the worker ran.</p>
-          </div>
-          <div class="pane" inert>
-            <pre><code>return $message-&gt;enqueue();</code></pre>
-            <dl class="counts">
-              <div><dt>Queued</dt><dd>1</dd></div>
-              <div><dt>Sent now</dt><dd>0</dd></div>
-            </dl>
-            <p class="outcome"><strong>✓ Test passed</strong>One email is waiting for the worker.</p>
-          </div>
-        </div>
-      </div>
-    </section>
+  <main id="main" class="wrap guide">
     <section id="explore" class="setup" aria-labelledby="instructions-title">
       <div>
-        <p class="eyebrow">Project instructions</p>
-        <h2 id="instructions-title">One checklist for your agents.</h2>
+        <p class="eyebrow">AI agents · Project instructions</p>
+        <h1 id="instructions-title">Give your agent a review checklist.</h1>
         <p>Commit <code>soda.php</code> so the agent and CI use the same rules. Add the checklist to the file your agent reads.</p>
         <dl class="destinations">
           <div><dt>Codex</dt><dd><code>AGENTS.md</code></dd></div>
           <div><dt>Claude Code</dt><dd><code>CLAUDE.md</code></dd></div>
         </dl>
-        <details class="cursor">
-          <summary>Using Cursor?</summary>
-          <p>Save the checklist in <code>.cursor/rules/quality.mdc</code> with this header above it.</p>
-          <div class="file">
-            <div class="bar">
-              <strong>Cursor header</strong>
-              <button type="button" data-copy="cursor" hidden>Copy header</button>
-            </div>
-            <pre data-language="yaml"><code id="cursor">---
-description: PHP quality checks
-globs: "**/*.php"
-alwaysApply: false
----</code></pre>
-          </div>
-        </details>
+        <p>For Cursor, add the <a href="#cursor">PHP rule header</a> above the same checklist.</p>
       </div>
       <div class="file">
         <div class="bar">
@@ -177,6 +73,65 @@ alwaysApply: false
 - List unrelated findings separately.
 - Test the requested behavior.
 - Run Soda again before review.</code></pre>
+      </div>
+    </section>
+    <section>
+      <p class="eyebrow">Example task</p>
+      <h2>Queue the welcome email for a worker.</h2>
+      <p>The agent adds a switch for immediate delivery. Soda flags the extra choice on line 7. This new feature only needs the queue.</p>
+      <div class="pair">
+        <div class="file">
+          <div class="bar"><strong>Draft · no_mode_parameters</strong></div>
+          <pre><code>&lt;?php
+
+function deliver(
+    Message $message,
+    bool $queued,
+): Receipt {
+    return $queued
+        ? $message-&gt;enqueue()
+        : $message-&gt;send();
+}</code></pre>
+        </div>
+        <div class="file">
+          <div class="bar"><strong>Revision · Soda passes</strong></div>
+          <pre><code>&lt;?php
+
+function notify(
+    Message $message,
+): Receipt {
+    return $message-&gt;enqueue();
+}</code></pre>
+        </div>
+      </div>
+      <h2>Did the email actually wait?</h2>
+      <p>Both lines below pass Soda inside the revised function. A test counts how many messages were queued and how many went out immediately.</p>
+      <div class="pair">
+        <div class="file">
+          <div class="bar"><strong>× Test failed · 0 queued, 1 sent</strong></div>
+          <pre><code>return $message-&gt;send();</code></pre>
+        </div>
+        <div class="file">
+          <div class="bar"><strong>✓ Test passed · 1 queued, 0 sent</strong></div>
+          <pre><code>return $message-&gt;enqueue();</code></pre>
+        </div>
+      </div>
+    </section>
+    <section class="pair">
+      <div>
+        <h2>Scope Cursor instructions to PHP.</h2>
+        <p>Save the checklist in <code>.cursor/rules/quality.mdc</code> with this header above it.</p>
+      </div>
+      <div class="file">
+        <div class="bar">
+          <strong>Cursor header</strong>
+          <button type="button" data-copy="cursor" hidden>Copy header</button>
+        </div>
+        <pre data-language="yaml"><code id="cursor">---
+description: PHP quality checks
+globs: "**/*.php"
+alwaysApply: false
+---</code></pre>
       </div>
     </section>
     <section class="workflow">
@@ -233,8 +188,7 @@ jobs:
     --report-type=json \
     --report-file=build/soda.json</code></pre>
       </div>
-      <details class="report">
-        <summary>View the draft report</summary>
+      <div>
         <div class="file">
           <div class="bar">
             <strong>build/soda.json</strong>
@@ -259,7 +213,7 @@ jobs:
 }</code></pre>
         </div>
         <p>The example uses a project-relative file path for readability.</p>
-      </details>
+      </div>
     </section>
     <section class="related" aria-label="Further reading">
       <p class="eyebrow">Keep exploring</p>
