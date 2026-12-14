@@ -6,10 +6,10 @@
   <meta name="theme-color" content="#f7f4ec" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#201e1b" media="(prefers-color-scheme: dark)">
   <title>Business logic in PHP — Soda</title>
-  <meta name="description" content="An author archives a post. It vanishes from search but stays on the homepage. Where should the visibility check live?">
+  <meta name="description" content="Find the same free shipping decision in the cart banner, checkout and shipping estimator before the price changes.">
   <link rel="canonical" href="https://cosmira.github.io/business-logic.html">
   <meta property="og:title" content="Business logic in PHP — Soda">
-  <meta property="og:description" content="An author archives a post. It vanishes from search but stays on the homepage. Where should the visibility check live?">
+  <meta property="og:description" content="Find the same free shipping decision in the cart banner, checkout and shipping estimator before the price changes.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://cosmira.github.io/business-logic.html">
   <meta property="og:image" content="https://cosmira.github.io/assets/social-card.png">
@@ -47,107 +47,37 @@
     </nav>
   </header>
   <main id="main" class="wrap guide">
-    <section class="intro" aria-labelledby="headline">
-      <div>
-        <p class="eyebrow">Business Logic · Soda</p>
-        <h1 id="headline">Change the rule <em>in one place.</em></h1>
-        <p class="lead">An author archives a post. It vanishes from search but stays on the homepage. Where should the visibility check live?</p>
-        <a class="button" href="#explore">Change the requirement <span aria-hidden="true">↓</span></a>
-      </div>
-      <div class="review">
-        <div data-comparison>
-          <div class="bar">
-            <strong>Post visibility</strong>
-            <div class="switch" hidden>
-              <button type="button" data-option="0" aria-pressed="true">Before</button>
-              <button type="button" data-option="1" aria-pressed="false">After</button>
-            </div>
+    <section>
+      <p class="eyebrow">Business logic · Standard</p>
+      <h1>Free shipping now starts at $75.</h1>
+      <p class="lead">A customer spends $60. The banner promises free shipping, but checkout charges for delivery. The developer changed the threshold in just one place.</p>
+      <div class="pair">
+        <div>
+          <h2>Three places to edit</h2>
+          <p>Before the change, Soda finds this check in the banner, checkout and shipping estimator. Prices are in dollars.</p>
+          <div class="file">
+            <div class="bar"><strong>Repeated in all three</strong></div>
+            <pre><code id="decision">return $cart-&gt;subtotal &gt;= 50
+    &amp;&amp; ! $cart-&gt;oversized;</code></pre>
           </div>
-          <div class="panes" aria-live="polite">
-            <div class="pane">
-              <dl class="calls">
-                <dt>Homepage</dt><dd><code>$post-&gt;published &amp;&amp; ! $post-&gt;deleted</code></dd><dt>Notifications</dt><dd><code>$post-&gt;published &amp;&amp; ! $post-&gt;deleted</code></dd><dt>Search</dt><dd><code>$post-&gt;published &amp;&amp; ! $post-&gt;deleted</code></dd>
-              </dl>
-              <p class="outcome"><strong>Before the archive feature</strong>Hiding archived posts means remembering to edit all three checks.</p>
-            </div>
-            <div class="pane" inert>
-              <div class="decision">
-                <div>
-                  <span>Homepage</span><span>Notifications</span><span>Search</span>
-                </div>
-                <svg aria-hidden="true" viewBox="0 0 100 120" preserveAspectRatio="none">
-                  <path d="M0 10 C52 10 38 60 78 60 M0 110 C52 110 38 60 78 60 M0 60 H96 M85 54 L96 60 85 66"/>
-                </svg>
-                <code>$post-&gt;<wbr>isPubliclyVisible()</code>
-              </div>
-              <p class="outcome"><strong>1 decision on Post</strong>All three callers ask the same question. Post owns the answer.</p>
-            </div>
+        </div>
+        <div>
+          <h2>One shipping rule</h2>
+          <p>Give Cart the decision. All three callers now ask <code>$cart-&gt;shipsFree()</code>.</p>
+          <div class="file">
+            <div class="bar"><strong>Cart.php</strong></div>
+            <pre><code id="policy">public function shipsFree(): bool
+{
+    return $this-&gt;subtotal &gt;= 75
+        &amp;&amp; ! $this-&gt;oversized;
+}</code></pre>
           </div>
         </div>
       </div>
     </section>
-    <section id="explore" class="setup">
-      <div>
-        <p class="eyebrow">Change request</p>
-        <h2>Hide archived posts.</h2>
-        <p>Move the shared condition to <code>Post</code>. Select “Hide archived” to see the only line that changes for all three callers.</p>
-        <div class="edits">
-          <span>Repeated checks <b>3 edits</b></span><span>Named method <b>1 edit</b></span>
-        </div>
-        <p>Test a published post, a draft, a deleted post and an archived post. Check the three callers still agree.</p>
-      </div>
-      <div class="file">
-        <div data-comparison>
-          <div class="bar">
-            <strong>Post.php</strong>
-            <div class="switch" hidden>
-              <button type="button" data-option="0" aria-pressed="true">Current</button>
-              <button type="button" data-option="1" aria-pressed="false">Hide archived</button>
-            </div>
-          </div>
-          <div class="panes" aria-live="polite">
-            <div class="pane">
-              <pre><code>public function isPubliclyVisible(): bool
-{
-    return $this-&gt;published
-        &amp;&amp; ! $this-&gt;deleted;
-}</code></pre>
-              <p class="outcome"><strong>Current policy</strong>A published post stays visible until someone deletes it.</p>
-            </div>
-            <div class="pane" inert>
-              <pre><code>public function isPubliclyVisible(): bool
-{
-    return $this-&gt;published
-        &amp;&amp; ! $this-&gt;deleted
-        &amp;&amp; ! $this-&gt;archived;
-}</code></pre>
-              <p class="outcome"><strong>One new check on Post</strong>Archived posts leave the homepage, search results and notifications together.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-    <section class="workflow">
-      <div>
-        <p class="eyebrow">Standard · 3 consumers</p>
-        <h2>When should the logic move?</h2>
-        <p>Soda looks for the same compound question about one object in at least three distinct consumers by default. It can follow simple getters. It preserves operand order and distinguishes negation.</p>
-        <p>If search deliberately includes archived posts for moderators, give that policy its own name. Sharing a condition only helps while the callers need the same answer.</p>
-      </div>
-      <div class="file">
-        <div class="bar">
-          <strong>Review with your agent</strong>
-          <button type="button" data-copy="owner-prompt" hidden>Copy</button>
-        </div>
-        <pre data-language="markdown"><code id="owner-prompt">## Hide archived posts
-
-1. Compare the homepage, search and notifications.
-2. Move the shared visibility check to Post.
-3. Keep moderator access separate.
-
-Test all three entry points with an archived post.
-Verify that a published post still appears.</code></pre>
-      </div>
+    <section class="pair" id="explore">
+      <h2>What if the banner advertises a separate promotion?</h2>
+      <p>A seasonal banner may follow a different schedule. Share the decision only where the same policy applies.</p>
     </section>
     <section class="related" aria-label="Further reading">
       <p class="eyebrow">Keep exploring</p>

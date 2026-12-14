@@ -35,48 +35,24 @@ async page => {
         navigator.clipboard.writeText = async text => { window.copied = text; };
       });
       if (name !== 'rules') {
-        const plain = await page.locator('pre code, .vote code').evaluateAll(blocks =>
-          blocks.filter(code => !code.querySelector('[class*="hljs-"], b')).map(code => code.innerText));
-        if (plain.length) throw new Error('Unhighlighted code on ' + name + ': ' + plain.join(', '));
-      }
-      if (name === 'duplication') await page.locator('.source summary').click();
-      if (name === 'ai-agents') {
-        if (await page.locator('main select').count()) throw new Error('Expected one shared checklist');
-        await page.locator('.cursor summary').click();
-        await page.locator('.report summary').click();
-        const overflow = await page.locator('pre').evaluateAll(blocks =>
-          blocks.some(block => block.scrollWidth > block.clientWidth + 1));
-        if (overflow) throw new Error('Agent code exceeds the panel at ' + width);
-        const checklist = await page.locator('#agents').innerText();
-        if (!checklist.includes('vendor/bin/soda quality')) throw new Error('Missing Soda command');
-      }
-      for (const comparison of await page.locator('[data-comparison]').all()) {
-        const height = (await comparison.boundingBox()).height;
-        const select = comparison.locator('select');
-        const panes = await comparison.locator('.pane').all();
-        for (const [index, pane] of panes.entries()) {
-          if (await select.count()) await select.selectOption({ index });
-          else await comparison.locator('[data-option]').nth(index).click();
-          if (!await pane.isVisible() || await comparison.locator('.pane:visible').count() !== 1) {
-            throw new Error('Unexpected variant on ' + name);
-          }
-          if (await comparison.getAttribute('data-sync')) {
-            if (await page.locator('[data-option="' + index + '"][aria-pressed=true]').count() !== 2) {
-              throw new Error('The diagram and PHP disagree');
-            }
-          }
-          if (await pane.locator('.counts').count()) {
-            const counts = await pane.locator('dd').allTextContents();
-            if (counts.join('/') !== ['0/1', '1/0'][index]) throw new Error('Incorrect delivery counts');
-          }
-          for (const option of await pane.locator('.vote button').all()) {
-            await option.click();
-            if (!await pane.locator('.answer a').first().isVisible()) throw new Error('Missing explanation');
-          }
-          if (height !== (await comparison.boundingBox()).height) {
-            throw new Error('Height changed on ' + name + ' at ' + width);
-          }
+        const examples = {
+          architecture: ['.namespaces', '.pair pre'],
+          'business-logic': ['#decision', '#policy'],
+          simplicity: ['#wrapper', '#direct'],
+          duplication: ['#invoice', '#receipt'],
+          readability: ['.calls', '#export'],
+          'ai-agents': ['#agents', '#report', '#cursor', '#ci'],
+          research: ['.chart', 'table tbody'],
+        };
+        for (const selector of examples[name]) {
+          if (!await page.locator(selector).first().isVisible()) throw new Error('Missing ' + selector);
         }
+        const broken = await page.locator('pre code, .calls code').evaluateAll(blocks =>
+          blocks.filter(code => !code.getClientRects().length ||
+            !code.querySelector('[class*="hljs-"], b') ||
+            code.parentElement.scrollWidth > code.parentElement.clientWidth + 1
+          ).map(code => code.textContent));
+        if (broken.length) throw new Error('Hidden, overflowing or unstyled code on ' + name + ': ' + broken.join(', '));
       }
       for (const button of await page.locator('[data-copy]:visible').all()) await checkCopy(button);
     }

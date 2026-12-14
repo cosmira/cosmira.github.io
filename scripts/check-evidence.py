@@ -64,25 +64,40 @@ for statement, expected in [(immediate, [0, 1]), (queued, [1, 0])]:
 
 duplicates = (site / 'duplication.html').read_text()
 config = snippet(duplicates, 'duplicate-config')
-roster = snippet(duplicates, 'roster')
-first, second = roster.split('public function hasTeam')
-renamed = first + 'public function includesUser' + second.replace('team_id', 'user_id')
+prices = "<?php\nfinal class Prices {\n" + snippet(duplicates, 'invoice') + '\n' + snippet(duplicates, 'receipt') + '\n}'
 filters = snippet(duplicates, 'duplicate-filters')
-filtered = run(roster, config.replace('new DuplicateMethods()', filters))
+filtered = run(prices, config.replace('new DuplicateMethods()', filters))
 assert any(v['rule'] == 'duplicate_methods' for v in filtered['violations'])
+docs = (soda / 'docs/rules/duplicate_methods.md').read_text()
+membership = '<?php\n' + re.search(r'(final class Membership.*?\n})', docs, re.S).group(1)
 for example, settings, score in [
-    (roster, '', 92),
-    (renamed, '', 100),
-    (renamed.replace('isNotEmpty()) {', 'isNotEmpty())\n            {', 1), '', 100),
-    (renamed.replace('if ($group', 'if (! $group'), '', None),
-    (roster, 'similarity: 93', None),
-    (renamed, "ignore: ['Roster']", None),
+    (membership, '', 92),
+    (membership, 'similarity: 93', None),
+    (prices, '', 100),
+    (prices.replace(') {', ')\n    {', 1), '', 100),
+    (prices.replace('===', '!==', 1), '', None),
+    (prices, "ignore: ['Prices']", None),
 ]:
     report = run(example, config.replace('new DuplicateMethods()', f'new DuplicateMethods({settings})'))
     matches = [v for v in report['violations'] if v['rule'] == 'duplicate_methods']
     assert len(matches) == int(score is not None), (settings, matches)
     if score:
         assert f'{score}%' in matches[0]['message']
+
+def rules(source):
+    return {v['rule'] for v in run('<?php\n' + source)['violations']}
+
+
+shipping = (site / 'business-logic.html').read_text()
+for decision, policy in [(snippet(shipping, 'decision'), ''), ('return $cart->shipsFree();', snippet(shipping, 'policy'))]:
+    cart = 'final class Cart { public int $subtotal; public bool $oversized; ' + policy + ' }'
+    callers = ''.join(f'\nfunction {name}(Cart $cart): bool {{ {decision} }}' for name in ['banner', 'checkout', 'estimate'])
+    assert ('repeated_foreign_state_decision' in rules(cart + callers)) == (policy == '')
+
+wrapper = snippet((site / 'simplicity.html').read_text(), 'wrapper')
+assert 'no_trivial_delegating_classes' in rules(wrapper)
+export = snippet((site / 'readability.html').read_text(), 'export')
+assert 'no_mode_parameters' in rules('final class Report { ' + export + ' }')
 
 research = (site / 'research.html').read_text()
 with (study / 'messages.csv').open() as source:
@@ -104,4 +119,4 @@ for rule in [None, 'no_mode_parameters', 'duplicate_methods', 'no_reflection']:
         scores.append(f'{useful} / {len(sample)}')
 assert scores == re.findall(r'<b>(\d+ / \d+)</b>', research)
 assert [sum(majority(v, 'preference', version) for v in votes) for version in ['2.3', '2.2']] == [68, 6]
-print('PASS agent reports, six duplication scenarios and Symfony review results')
+print('PASS shipping, downloads, export, agent reports, six duplication scenarios and Symfony review results')
