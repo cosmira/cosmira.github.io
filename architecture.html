@@ -86,9 +86,21 @@ return Billing::isPaid($orderId);</code></pre>
         <p>Set <code>namespace</code> to the common root. Each namespace directly under <code>App\Modules</code> becomes a module, including Orders and Billing.</p>
         <p>Choose the public namespaces with <code>exports</code>. Billing can use its own models freely. Other modules can only use its Events, Facades and Attributes, including nested namespaces. New modules follow the same policy automatically.</p>
         <fieldset hidden>
-          <legend>Try two optional exceptions</legend>
-          <label><input id="shared" type="checkbox" aria-controls="config"><span><strong>Open Access, Support and Audit</strong><code>except</code> lets every module use their internals. Audit still cannot use Billing’s private models. Enable this only if every type in these three modules is shared.</span></label>
-          <label><input id="factories" type="checkbox" aria-controls="config"><span><strong>Skip test data factories</strong><code>exclude()</code> lets matching files reference private models across modules. Other Soda rules still check those files.</span></label>
+          <legend>Select exceptions to include in soda.php</legend>
+          <label>
+            <input id="shared" type="checkbox" aria-controls="config">
+            <span><strong>Open Access, Support and Audit</strong>
+              <code>except: ['Access', 'Support', 'Audit']</code>
+              Only select this if every module may use their internals. Audit still cannot use Billing’s private models.
+            </span>
+          </label>
+          <label>
+            <input id="factories" type="checkbox" aria-controls="config">
+            <span><strong>Skip test data factories</strong>
+              <code>->exclude(['…/Factories/*'])</code>
+              Matching files can use private models across modules. Other Soda rules still apply.
+            </span>
+          </label>
         </fieldset>
         <a class="more" href="rules.html#module_boundaries">Explore the rule and its limits →</a>
       </div>
@@ -108,12 +120,11 @@ return Soda::configure()
             namespace: <i>'App\\Modules'</i>,
             exports: [
                 <i>'Events'</i>, <i>'Facades'</i>, <i>'Attributes'</i>,
-            ],
-<span data-shared hidden>            except: [<i>'Access'</i>, <i>'Support'</i>, <i>'Audit'</i>],
-</span>        )<span data-factory hidden>)->exclude([
+            ],<span
+            data-shared hidden>            except: [<i>'Access'</i>, <i>'Support'</i>, <i>'Audit'</i>],</span><span
+            class="closing">        )<span data-factory hidden>)->exclude([
             __DIR__ . <i>'/app/Modules/*/Database/Factories/*'</i>,
-        ])</span>,
-    ]);</code></pre>
+        ])</span>,</span>    ]);</code></pre>
         <p>Save this file in the project root. If you already have a <code>soda.php</code>, add the rule to your existing checks.</p>
       </div>
     </section>

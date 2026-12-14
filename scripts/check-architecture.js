@@ -26,6 +26,15 @@ async page => {
     for (const factories of [false, true]) {
       await page.locator('#shared').setChecked(shared);
       await page.locator('#factories').setChecked(factories);
+      for (const [option, enabled] of [['shared', shared], ['factories', factories]]) {
+        const card = page.locator('label:has(#' + option + ')');
+        const color = await card.evaluate(el => getComputedStyle(el).backgroundColor);
+        const row = page.locator(option === 'shared' ? '[data-shared]' : '.closing');
+        const highlighted = await row.evaluate((el, color) =>
+          el.offsetWidth === el.closest('pre').clientWidth &&
+          getComputedStyle(el).backgroundColor === color, color);
+        if (highlighted !== enabled) throw new Error('Wrong highlight for ' + option);
+      }
       await page.getByRole('button', { name: 'Copy config' }).click();
       const config = await page.evaluate(() => window.copied);
       if (!config.includes('RuleCatalog::standard()') ||
