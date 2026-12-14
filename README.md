@@ -28,3 +28,18 @@ playwright-cli close
 ```
 
 Run `playwright-cli run-code --filename=scripts/check-architecture.js` from the homepage before closing the browser to check the Architecture menu link, both payment examples, stable card height and all four combinations of copied configuration.
+
+## Feature guides and research
+
+The six Features links live in the header of each published page. Research sits beside Rules. Keep the header order identical in the homepage, catalog, Architecture, Business Logic, Simplicity, Duplication, Readability, AI Agents and Research. On small screens Install moves into Features.
+
+The comparisons show recorded examples. They do not execute visitor code. Run the following checks after changing a guide or the pinned release.
+
+```sh
+python3 scripts/check-evidence.py /path/to/soda
+playwright-cli open http://127.0.0.1:8726/
+playwright-cli run-code --filename=scripts/check-guides.js
+playwright-cli close
+```
+
+The Python check uses the same Soda checkout as the catalog check. It replays the delivery task and duplicate examples and counts majority votes from the published Symfony review. The browser check visits the menu and guides at three widths, exercises the comparisons and checks copied snippets without writing to the system clipboard.

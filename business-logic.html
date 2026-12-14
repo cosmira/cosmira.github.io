@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f4ec" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#201e1b" media="(prefers-color-scheme: dark)">
+  <title>Business logic in PHP — Soda</title>
+  <meta name="description" content="An agent adds search by copying the visibility check from a controller. A notification already uses it too. What happens when the policy changes?">
+  <link rel="canonical" href="https://cosmira.github.io/business-logic.html">
+  <meta property="og:title" content="Business logic in PHP — Soda">
+  <meta property="og:description" content="An agent adds search by copying the visibility check from a controller. A notification already uses it too. What happens when the policy changes?">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://cosmira.github.io/business-logic.html">
+  <meta property="og:image" content="https://cosmira.github.io/assets/social-card.png">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='20' fill='%23f2d66d'/%3E%3Ccircle cx='25' cy='36' r='12' fill='%23be3528'/%3E%3Ccircle cx='43' cy='20' r='7' fill='%23be3528'/%3E%3Ccircle cx='45' cy='43' r='5' fill='%23be3528'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/site.css">
+  <link rel="stylesheet" href="assets/guides.css">
+  <script src="assets/guides.js" defer></script>
+  <script src="assets/navigation.js" defer></script>
+</head>
+<body>
+  <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.18-3.37-1.18-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.64-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.58 9.58 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.6c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></symbol>
+  </defs></svg>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar wrap">
+    <a class="brand" href="./" aria-label="Cosmira Soda home"><span class="brand-publisher">cosmira</span><span class="brand-name">soda</span></a>
+    <nav class="nav" aria-label="Main navigation">
+      <details class="features">
+        <summary>Features</summary>
+        <div class="feature-list">
+          <a href="architecture.html">Architecture</a>
+          <a href="business-logic.html" aria-current="page">Business Logic</a>
+          <a href="simplicity.html">Simplicity</a>
+          <a href="duplication.html">Duplication</a>
+          <a href="readability.html">Readability</a>
+          <a href="ai-agents.html">AI Agents</a>
+          <a class="mobile-install" href="./#install">Install</a>
+        </div>
+      </details>
+      <a href="rules.html">Rules</a>
+      <a href="research.html">Research</a>
+      <a class="nav-start" href="./#install">Install</a>
+      <a class="github" aria-label="GitHub" href="https://github.com/cosmira/soda"><svg aria-hidden="true"><use href="#github"/></svg> GitHub</a>
+    </nav>
+  </header>
+  <main id="main" class="wrap guide">
+    <section class="intro" aria-labelledby="headline">
+      <div>
+        <p class="eyebrow">Business Logic · Soda</p>
+        <h1 id="headline">One business rule.<br><em>One place to change it.</em></h1>
+        <p class="lead">An agent adds search by copying the visibility check from a controller. A notification already uses it too. What happens when the policy changes?</p>
+        <a class="button" href="#explore">Change the requirement <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="review">
+        <div data-comparison>
+          <div class="bar">
+            <strong>Can readers see this post?</strong>
+            <div class="switch" hidden>
+              <button type="button" data-option="0" aria-pressed="true">Before</button>
+              <button type="button" data-option="1" aria-pressed="false">After</button>
+            </div>
+          </div>
+          <div class="panes" aria-live="polite">
+            <div class="pane">
+              <dl class="calls">
+                <dt>Controller</dt><dd><code>$post-&gt;published &amp;&amp; ! $post-&gt;deleted</code></dd><dt>Notification</dt><dd><code>$post-&gt;published &amp;&amp; ! $post-&gt;deleted</code></dd><dt>Search</dt><dd><code>$post-&gt;published &amp;&amp; ! $post-&gt;deleted</code></dd>
+              </dl>
+              <p class="outcome"><strong>3 copies of one decision</strong>Each caller knows how publication and deletion interact.</p>
+            </div>
+            <div class="pane" inert>
+              <div class="decision">
+                <div>
+                  <span>Controller</span><span>Notification</span><span>Search</span>
+                </div>
+                <svg aria-hidden="true" viewBox="0 0 100 120" preserveAspectRatio="none">
+                  <path d="M0 10 C52 10 38 60 78 60 M0 110 C52 110 38 60 78 60 M0 60 H96 M85 54 L96 60 85 66"/>
+                </svg>
+                <code>$post-&gt;<wbr>isPubliclyVisible()</code>
+              </div>
+              <p class="outcome"><strong>1 decision on Post</strong>All three callers ask the same question. Post owns the answer.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="explore" class="setup">
+      <div>
+        <p class="eyebrow">Change request</p>
+        <h2>Hide archived posts.</h2>
+        <p>With three copies, the team has to find and update three conditions. With the decision on <code>Post</code>, one edit covers every caller.</p>
+        <div class="edits">
+          <span>Repeated checks <b>3 edits</b></span><span>Named method <b>1 edit</b></span>
+        </div>
+        <p>Test a published post, a draft, a deleted post and an archived post. Check the three callers still agree.</p>
+      </div>
+      <div class="file">
+        <div data-comparison>
+          <div class="bar">
+            <strong>Post.php</strong>
+            <div class="switch" hidden>
+              <button type="button" data-option="0" aria-pressed="true">Current</button>
+              <button type="button" data-option="1" aria-pressed="false">Hide archived</button>
+            </div>
+          </div>
+          <div class="panes" aria-live="polite">
+            <div class="pane">
+              <pre><code>public function isPubliclyVisible(): bool
+{
+    return $this-&gt;published
+        &amp;&amp; ! $this-&gt;deleted;
+}</code></pre>
+              <p class="outcome"><strong>Current policy</strong>A published post stays visible until someone deletes it.</p>
+            </div>
+            <div class="pane" inert>
+              <pre><code>public function isPubliclyVisible(): bool
+{
+    return $this-&gt;published
+        &amp;&amp; ! $this-&gt;deleted
+        &amp;&amp; ! $this-&gt;archived;
+}</code></pre>
+              <p class="outcome"><strong>1 method to edit</strong>An archived post now disappears from all three places.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="workflow">
+      <div>
+        <p class="eyebrow">Standard · 3 consumers</p>
+        <h2>When should the logic move?</h2>
+        <p>Soda looks for the same compound question about one object in at least three distinct consumers by default. It can follow simple getters. It preserves operand order and distinguishes negation.</p>
+        <p>If search deliberately includes archived posts for moderators, give that policy its own name. Sharing a condition only helps while the callers need the same answer.</p>
+      </div>
+      <div class="file">
+        <div class="bar">
+          <strong>Review with your agent</strong>
+          <button type="button" data-copy="owner-prompt" hidden>Copy</button>
+        </div>
+        <pre><code id="owner-prompt">Find every caller that checks visibility.
+Which of them must change together?
+
+Move the shared decision to Post.
+Keep access checks that depend on the viewer
+with the code that knows the viewer.
+
+Test all three entry points.</code></pre>
+      </div>
+    </section>
+    <section class="related" aria-label="Further reading">
+      <p class="eyebrow">Keep exploring</p>
+      <h2>Where else does behavior hide?</h2>
+      <p>Look for <a class="more" href="rules.html#fragmented_owner_behavior">separate operations on one object</a> or <a class="more" href="rules.html#scattered_owner_concern">related methods scattered through a class</a>. Group them before deciding whether a trait would help.</p>
+      <div class="links">
+        <a href="rules.html#repeated_foreign_state_decision"><span>Standard</span><strong>Repeated decisions <span aria-hidden="true">↗</span></strong>See the exact matching rules and configure minConsumers.</a>
+        <a href="rules.html#repeated_foreign_state_update"><span>Standard</span><strong>Repeated updates <span aria-hidden="true">↗</span></strong>Find callers that make the same changes to another object.</a>
+      </div>
+    </section>
+    <p class="copy-status" role="status"></p>
+  </main>
+  <footer class="footer wrap"><a class="footer-note" href="./"><span class="brand-name">soda</span> <span>A little fizz for your PHP.</span></a><nav aria-label="Footer navigation"><a href="https://github.com/cosmira/soda">GitHub</a><a href="https://github.com/cosmira/soda/blob/98a2a8fe12100d70183ce4c3bb68846eb5e2c870/docs/README.md">Docs</a><a href="https://github.com/cosmira/soda/blob/master/LICENSE" aria-label="MIT license">MIT</a></nav></footer>
+</body>
+</html>

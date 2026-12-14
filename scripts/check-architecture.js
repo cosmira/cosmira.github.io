@@ -1,5 +1,6 @@
 // Run with playwright-cli on the homepage.
 async page => {
+  await page.locator('.features summary').click();
   await page.getByRole('link', { name: 'Architecture', exact: true }).click();
   await page.waitForURL('**/architecture.html');
   await page.evaluate(() => document.fonts.ready);

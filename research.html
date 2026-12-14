@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f4ec" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#201e1b" media="(prefers-color-scheme: dark)">
+  <title>Soda research and evidence — Soda</title>
+  <meta name="description" content="Three AI reviewers compared advice from two Soda releases without seeing version labels. Explore the results, the disagreements and the cases where advice fell short.">
+  <link rel="canonical" href="https://cosmira.github.io/research.html">
+  <meta property="og:title" content="Soda research and evidence — Soda">
+  <meta property="og:description" content="Three AI reviewers compared advice from two Soda releases without seeing version labels. Explore the results, the disagreements and the cases where advice fell short.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://cosmira.github.io/research.html">
+  <meta property="og:image" content="https://cosmira.github.io/assets/social-card.png">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='20' fill='%23f2d66d'/%3E%3Ccircle cx='25' cy='36' r='12' fill='%23be3528'/%3E%3Ccircle cx='43' cy='20' r='7' fill='%23be3528'/%3E%3Ccircle cx='45' cy='43' r='5' fill='%23be3528'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/site.css">
+  <link rel="stylesheet" href="assets/guides.css">
+  <script src="assets/guides.js" defer></script>
+  <script src="assets/navigation.js" defer></script>
+</head>
+<body>
+  <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.18-3.37-1.18-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.64-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.58 9.58 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.6c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></symbol>
+  </defs></svg>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar wrap">
+    <a class="brand" href="./" aria-label="Cosmira Soda home"><span class="brand-publisher">cosmira</span><span class="brand-name">soda</span></a>
+    <nav class="nav" aria-label="Main navigation">
+      <details class="features">
+        <summary>Features</summary>
+        <div class="feature-list">
+          <a href="architecture.html">Architecture</a>
+          <a href="business-logic.html">Business Logic</a>
+          <a href="simplicity.html">Simplicity</a>
+          <a href="duplication.html">Duplication</a>
+          <a href="readability.html">Readability</a>
+          <a href="ai-agents.html">AI Agents</a>
+          <a class="mobile-install" href="./#install">Install</a>
+        </div>
+      </details>
+      <a href="rules.html">Rules</a>
+      <a href="research.html" aria-current="page">Research</a>
+      <a class="nav-start" href="./#install">Install</a>
+      <a class="github" aria-label="GitHub" href="https://github.com/cosmira/soda"><svg aria-hidden="true"><use href="#github"/></svg> GitHub</a>
+    </nav>
+  </header>
+  <main id="main" class="wrap guide">
+    <section class="intro" aria-labelledby="headline">
+      <div>
+        <p class="eyebrow">Research · Soda</p>
+        <h1 id="headline">Did the advice<br><em>get better?</em></h1>
+        <p class="lead">Three AI reviewers compared advice from two Soda releases without seeing version labels. Explore the results, the disagreements and the cases where advice fell short.</p>
+        <a class="button" href="#explore">See how we measured <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="review">
+        <div data-comparison>
+          <div class="bar">
+            <strong>Symfony sample</strong>
+            <select aria-label="Symfony sample" hidden>
+              <option value="0">All messages</option>
+              <option value="1">Mode parameters</option>
+              <option value="2">Duplicate methods</option>
+              <option value="3">Reflection</option>
+            </select>
+          </div>
+          <div class="panes" aria-live="polite">
+            <div class="pane">
+              <div class="chart">
+                <div>
+                  <strong>Soda 2.2</strong><b>23 / 76</b>
+                </div>
+                <div class="track">
+                  <span style="width: 30.26%"></span>
+                </div>
+                <div>
+                  <strong>Soda 2.3</strong><b>63 / 76</b>
+                </div>
+                <div class="track">
+                  <span style="width: 82.89%"></span>
+                </div>
+              </div>
+              <p class="outcome"><strong>Useful messages · majority vote</strong>83% useful in 2.3. We missed our 95% target. The remaining 13 messages were neutral.</p>
+            </div>
+            <div class="pane" inert>
+              <div class="chart">
+                <div>
+                  <strong>Soda 2.2</strong><b>2 / 20</b>
+                </div>
+                <div class="track">
+                  <span style="width: 10.00%"></span>
+                </div>
+                <div>
+                  <strong>Soda 2.3</strong><b>20 / 20</b>
+                </div>
+                <div class="track">
+                  <span style="width: 100.00%"></span>
+                </div>
+              </div>
+              <p class="outcome"><strong>Useful messages · majority vote</strong>Only two signatures warranted a split. Asking who controls the signature helped reviewers assess the other 18.</p>
+            </div>
+            <div class="pane" inert>
+              <div class="chart">
+                <div>
+                  <strong>Soda 2.2</strong><b>21 / 21</b>
+                </div>
+                <div class="track">
+                  <span style="width: 100.00%"></span>
+                </div>
+                <div>
+                  <strong>Soda 2.3</strong><b>21 / 21</b>
+                </div>
+                <div class="track">
+                  <span style="width: 100.00%"></span>
+                </div>
+              </div>
+              <p class="outcome"><strong>Useful messages · majority vote</strong>Both versions gave useful advice on all 21 sampled pairs.</p>
+            </div>
+            <div class="pane" inert>
+              <div class="chart">
+                <div>
+                  <strong>Soda 2.2</strong><b>0 / 35</b>
+                </div>
+                <div class="track">
+                  <span style="width: 0.00%"></span>
+                </div>
+                <div>
+                  <strong>Soda 2.3</strong><b>22 / 35</b>
+                </div>
+                <div class="track">
+                  <span style="width: 62.86%"></span>
+                </div>
+              </div>
+              <p class="outcome"><strong>Useful messages · majority vote</strong>All 13 neutral messages concerned reflection. A lookup can follow a method_exists() check.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="explore" class="setup">
+      <div>
+        <p class="eyebrow">Blind review · Symfony</p>
+        <h2>What did the reviewers see?</h2>
+        <p>We held out 46 Symfony packages with 3,018 PHP files until the final comparison. Three independent sessions of the same AI model saw source locations, surrounding code on request and randomized message pairs.</p>
+        <p>A useful message gave a concrete next step. At least two votes determined each result. All reviewers called six identical control pairs ties. Those controls are excluded from the chart.</p>
+        <p>Across 228 individual ratings of 2.3, four called a message wrong and two called one harmful. Neither judgment reached a majority for any message.</p>
+      </div>
+      <div class="file">
+        <div class="bar">
+          <strong>Preferred wording · 76 pairs</strong>
+        </div>
+        <ol class="ratings">
+          <li><code>Soda 2.3</code><span>68 pairs</span></li>
+          <li><code>Soda 2.2</code><span>6 pairs</span></li>
+          <li><code>No majority</code><span>2 pairs</span></li>
+        </ol>
+        <p class="outcome"><strong>What the sample can tell us</strong>These votes measure advice on three sampled rules. They cannot establish a product-wide false positive rate or predict developer speed.</p>
+      </div>
+    </section>
+    <section class="workflow">
+      <div>
+        <p class="eyebrow">A decision we changed · 2.2</p>
+        <h2>When shorter code got harder to read.</h2>
+        <p>In an earlier audit we tried combining 242 pairs of adjacent guards. Another rule’s count increased in 28 cases. Two guards with the same exit can also explain different policies.</p>
+        <p>We made guard merging optional and kept the existing limits. The nested-condition check stays on and skips assignments.</p>
+      </div>
+      <div class="file">
+        <div class="bar">
+          <strong>An illustrative pair of guards</strong>
+        </div>
+        <pre><code>if ($account-&gt;isSuspended()) {
+    return;
+}
+
+if ($invoice-&gt;isPaid()) {
+    return;
+}</code></pre>
+      </div>
+    </section>
+    <section class="notes">
+      <h2>Which findings disappeared?</h2>
+      <p>On Symfony, the mode check went from 28 findings to 20. The reviewers agreed all eight removed signatures should stay intact. Both places where they wanted separate actions still appeared. A useful review can end with a decision to keep the code.</p>
+      <h2>Check the standard rules.</h2>
+      <p>On six Laravel packages and a Sandbox snapshot, the 110 standard checks ran on 216 PHP files. Eight findings disappeared in Laravel Prompts. The dispatcher supplies the key, so splitting the listener would put the choice in the wrong place.</p>
+      <table>
+        <caption>Standard findings by release</caption>
+        <thead>
+          <tr><th>Source</th><th>Files</th><th>2.2.0</th><th>2.3.0</th></tr>
+        </thead>
+        <tbody>
+          <tr><th>Laravel packages</th><td>179</td><td>1,826</td><td>1,818</td></tr>
+          <tr><th>Sandbox</th><td>37</td><td>156</td><td>156</td></tr>
+          <tr><th>Total</th><td>216</td><td>1,982</td><td>1,974</td></tr>
+        </tbody>
+      </table>
+      <p>The <a href="https://github.com/cosmira/soda/blob/v2.3.0/docs/research/laravel-audit/packages.json">Laravel manifest</a> pins the package sources. Sandbox requires a saved snapshot. Across <a href="https://github.com/cosmira/soda/blob/v2.3.0/docs/research/laravel-changes/README.md">18 Laravel changes</a>, six increased the finding count, six reduced it and six left it unchanged. A count alone cannot show whether a change improved the code.</p>
+      <h2>Replay the Symfony comparison.</h2>
+      <p>Use Soda 2.3.0 with Composer dependencies, PHP 8.5.11 and <a href="https://github.com/symfony/symfony/tree/53336f9d72d3bc4a960d0d7b28d24de4474885ae">Symfony 53336f9</a> without its vendor directory. The replay checks four rules, including reassigned parameters. Only three contributed to the message review.</p>
+      <div class="file">
+        <div class="bar">
+          <strong>From the Soda checkout</strong>
+          <button type="button" data-copy="replay" hidden>Copy</button>
+        </div>
+        <pre><code id="replay">php -d memory_limit=1G docs/research/standard-2.3/replay.php /path/to/symfony &gt; findings.jsonl</code></pre>
+      </div>
+      <p>Compare the <a href="https://github.com/cosmira/soda/blob/v2.3.0/docs/research/standard-2.3/messages.csv">raw ratings</a>, <a href="https://github.com/cosmira/soda/blob/v2.3.0/docs/research/standard-2.3/parameters.csv">signature decisions</a> and <a href="https://github.com/cosmira/soda/blob/v2.3.0/docs/research/standard-2.3/review-order.csv">presentation order</a>. Replaying the checks reproduces findings. New reviewers may judge them differently.</p>
+    </section>
+    <section class="related" aria-label="Further reading">
+      <p class="eyebrow">Keep exploring</p>
+      <div class="links">
+        <a href="https://github.com/cosmira/soda/blob/v2.3.0/docs/research/standard-2.3/README.md"><span>Soda 2.3</span><strong>Study design and limitations <span aria-hidden="true">↗</span></strong>Read the complete comparison and reproduction steps.</a>
+        <a href="https://github.com/cosmira/soda/blob/v2.3.0/docs/research/standard-rules/README.md"><span>Soda 2.2</span><strong>Why defaults changed <span aria-hidden="true">↗</span></strong>Inspect the guard rewrites and the checks they affected.</a>
+      </div>
+    </section>
+    <p class="copy-status" role="status"></p>
+  </main>
+  <footer class="footer wrap"><a class="footer-note" href="./"><span class="brand-name">soda</span> <span>A little fizz for your PHP.</span></a><nav aria-label="Footer navigation"><a href="https://github.com/cosmira/soda">GitHub</a><a href="https://github.com/cosmira/soda/blob/98a2a8fe12100d70183ce4c3bb68846eb5e2c870/docs/README.md">Docs</a><a href="https://github.com/cosmira/soda/blob/master/LICENSE" aria-label="MIT license">MIT</a></nav></footer>
+</body>
+</html>
