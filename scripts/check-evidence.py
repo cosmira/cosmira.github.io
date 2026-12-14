@@ -39,10 +39,28 @@ def snippet(page, name):
 
 
 agents = (site / 'ai-agents.html').read_text()
-draft, revision = re.findall(r'<pre><code>(&lt;\?php.*?)</code>', agents, re.S)
-expected = re.search(r'<pre data-language="json"><code>(\{\s+"schema_version".*?)</code>', agents, re.S).group(1)
-assert run(html.unescape(draft)) == json.loads(html.unescape(expected))
-assert run(html.unescape(revision))['passed']
+draft, revision, immediate, queued = re.findall(r'<pre><code>(.*?)</code>', html.unescape(agents), re.S)
+assert run(draft) == json.loads(snippet(agents, 'report'))
+assert queued in revision
+
+# Both revisions pass Soda. Only the queued version satisfies the delivery test.
+delivery_probe = """
+final class Receipt {}
+final class Message {
+    public int $queued = 0;
+    public int $sent = 0;
+    public function enqueue(): Receipt { $this->queued++; return new Receipt; }
+    public function send(): Receipt { $this->sent++; return new Receipt; }
+}
+$message = new Message;
+notify($message);
+echo json_encode([$message->queued, $message->sent]);
+"""
+for statement, expected in [(immediate, [0, 1]), (queued, [1, 0])]:
+    example = revision.replace(queued, statement)
+    assert run(example)['passed']
+    observed = subprocess.check_output(['php'], input=example + delivery_probe, text=True)
+    assert json.loads(observed) == expected
 
 duplicates = (site / 'duplication.html').read_text()
 config = snippet(duplicates, 'duplicate-config')

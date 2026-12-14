@@ -26,8 +26,6 @@ document.querySelectorAll('[data-comparison]').forEach(comparison => {
     group.forEach(example => {
       const panes = example.querySelectorAll('.pane');
       panes.forEach((pane, i) => { pane.inert = i !== index; });
-      const copy = example.querySelector('.bar [data-copy]');
-      if (copy) copy.dataset.copy = panes[index].querySelector('code').id;
       example.querySelectorAll('[data-option]').forEach((button, i) => {
         button.setAttribute('aria-pressed', String(i === index));
       });
