@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <g id="spark" fill="#f2d66d" stroke="#2b2823" stroke-width="3" stroke-linejoin="round">
+    <path d="M0-19Q2-2 16 0Q2 2 0 19Q-2 2-16 0Q-2-2 0-19Z"/>
+  </g>
+  <g id="wheel" stroke="#2b2823" stroke-width="5">
+    <circle r="23" fill="#2b2823"/>
+    <circle r="13" fill="#fff8e9"/>
+    <circle r="2" fill="#be3528"/>
+  </g>
+  <symbol id="shipping" viewBox="0 0 340 226">
+    <g stroke="#2b2823" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M52 191H300M16 191H34"/>
+      <g transform="rotate(-6 170 130)">
+        <path fill="#f2d66d" d="M184 78H244L284 126V170H184Z"/>
+        <path fill="#fff8e9" d="M217 89H238L264 122H217Z"/>
+        <path fill="#fff8e9" d="M64 158L83 49Q84 42 92 42H208L193 158Z"/>
+        <path fill="#be3528" d="M56 155H292V169H56Z"/>
+        <path d="M222 135H234M272 144H283"/>
+        <use href="#wheel" x="109" y="169"/>
+        <use href="#wheel" x="248" y="169"/>
+        <g transform="translate(137 98) skewX(-10)">
+          <rect x="-32" y="-32" width="64" height="64" rx="15" fill="#f2d66d"/>
+          <g fill="#be3528" stroke="none">
+            <circle cx="-10" cy="8" r="13"/><circle cx="10" cy="-12" r="9"/><circle cx="15" cy="13" r="5"/>
+          </g>
+        </g>
+        <path stroke="#fff8e9" d="M18 88H55M42 110H85M12 133H45"/>
+      </g>
+    </g>
+    <use href="#spark" x="274" y="38"/>
+    <use href="#spark" transform="translate(312 86) scale(.6)"/>
+  </symbol>
+
+  <g id="receipt" stroke="#2b2823" stroke-width="5" stroke-linejoin="round">
+    <path fill="#fff8e9" d="M0 0H120V158L105 146L90 158L75 146L60 158L45 146L30 158L15 146L0 158Z"/>
+    <path stroke-linecap="round" d="M18 73H65M18 90H55M87 73H101M87 90H101M18 124H42M73 124H101"/>
+    <path stroke-dasharray="6 5" stroke-width="3" d="M16 107H105"/>
+    <circle cx="60" cy="35" r="22" fill="#f2d66d" stroke-width="3"/>
+    <path fill="none" stroke-width="4" stroke-linecap="round" d="M67 28C52 20 47 35 60 35S68 50 53 42M60 22V48"/>
+  </g>
+  <symbol id="copies" viewBox="0 0 340 226">
+    <use href="#receipt" transform="translate(66 54) rotate(-13)"/>
+    <use href="#receipt" transform="translate(173 25) rotate(12)"/>
+    <use href="#spark" x="42" y="98"/>
+    <use href="#spark" x="294" y="160"/>
+    <use href="#spark" transform="translate(311 125) scale(.6)"/>
+  </symbol>
+
+  <symbol id="download" viewBox="0 0 340 226">
+    <g stroke="#2b2823" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" transform="rotate(-8 170 110)">
+      <path fill="#fff8e9" d="M64 128H274L302 169H39Z"/>
+      <rect x="39" y="162" width="263" height="34" rx="8" fill="#f2d66d"/>
+      <path d="M252 179H279"/>
+      <circle cx="63" cy="179" r="3"/>
+      <path fill="#2b2823" d="M144 23H205V85H247L175 153L103 85H144Z"/>
+      <path fill="#be3528" d="M136 15H197V77H239L167 145L95 77H136Z"/>
+      <path stroke="#fff8e9" d="M151 36V56M151 67V68"/>
+      <path d="M99 24V52M228 32V52M83 47V62"/>
+    </g>
+    <use href="#spark" x="59" y="116"/>
+    <use href="#spark" x="282" y="56"/>
+  </symbol>
+
+  <symbol id="formats" viewBox="0 0 340 226">
+    <g stroke="#2b2823" stroke-width="5" stroke-linejoin="round">
+      <g transform="translate(39 52) rotate(-12)">
+        <path fill="#fff8e9" d="M0 0H92L127 35V156H0Z"/>
+        <path fill="#f2d66d" d="M92 0V35H127"/>
+        <path stroke-width="3" d="M16 53H107M16 68H107M16 83H107M46 53V83M75 53V83"/>
+        <rect x="-9" y="94" width="117" height="46" rx="7" fill="#f2d66d"/>
+        <text x="49" y="128" font-family="Arial,sans-serif" font-weight="900" font-size="32" text-anchor="middle" fill="#2b2823" stroke="none">CSV</text>
+      </g>
+      <g transform="translate(190 20) rotate(10)">
+        <path fill="#fff8e9" d="M0 0H92L127 35V156H0Z"/>
+        <path fill="#f2d66d" d="M92 0V35H127"/>
+        <path stroke-width="4" d="M16 54H107M16 68H107M16 82H70"/>
+        <rect x="-9" y="94" width="117" height="46" rx="7" fill="#be3528"/>
+        <text x="49" y="128" font-family="Arial,sans-serif" font-weight="900" font-size="32" text-anchor="middle" fill="#fff8e9" stroke="none">PDF</text>
+      </g>
+    </g>
+    <use href="#spark" x="30" y="120"/>
+    <use href="#spark" x="311" y="165"/>
+  </symbol>
+</svg>
