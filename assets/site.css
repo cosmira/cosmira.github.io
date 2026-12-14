@@ -99,3 +99,9 @@ svg { display: block; width: 20px; height: 20px; flex: 0 0 auto; }
 }
 @media (forced-colors: active) { .page-heading { border-color: ButtonText; } }
 @media print { .topbar, .footer { display: none; }.page-heading { padding: 0; border: 0; background: none; } }
+@media (max-width: 600px) {
+  .nav .github { font-size: 0; gap: 0; width: 44px; padding: 0; justify-content: center; }
+}
+@media (max-width: 390px) {
+  .brand-publisher { display: none; }
+}

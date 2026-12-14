@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f4ec" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#201e1b" media="(prefers-color-scheme: dark)">
+  <title>Architecture for AI-assisted PHP development — Soda</title>
+  <meta name="description" content="Give AI agents a public API to follow. Check PHP module boundaries in code review and CI with Soda.">
+  <link rel="canonical" href="https://cosmira.github.io/architecture.html">
+  <meta property="og:title" content="Give AI agents clear module boundaries — Soda">
+  <meta property="og:description" content="See a private dependency fail, switch to an exported facade and configure the same check in your project.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://cosmira.github.io/architecture.html">
+  <meta property="og:image" content="https://cosmira.github.io/assets/social-card.png">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='20' fill='%23f2d66d'/%3E%3Ccircle cx='25' cy='36' r='12' fill='%23be3528'/%3E%3Ccircle cx='43' cy='20' r='7' fill='%23be3528'/%3E%3Ccircle cx='45' cy='43' r='5' fill='%23be3528'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/site.css">
+  <link rel="stylesheet" href="assets/architecture.css">
+  <script src="assets/architecture.js" defer></script>
+</head>
+<body>
+  <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.18-3.37-1.18-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.64-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.58 9.58 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.6c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></symbol>
+  </defs></svg>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar wrap">
+    <a class="brand" href="./" aria-label="Cosmira Soda home"><!-- <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span> --><span class="brand-publisher">cosmira</span><span class="brand-name">soda</span></a>
+    <nav class="nav" aria-label="Main navigation">
+      <a href="rules.html">Rules</a>
+      <a href="architecture.html" aria-current="page">Architecture</a>
+      <a class="nav-start" href="./#install">Install</a>
+      <a class="github" aria-label="GitHub" href="https://github.com/cosmira/soda"><svg aria-hidden="true"><use href="#github"/></svg> GitHub</a>
+    </nav>
+  </header>
+  <main id="main" class="wrap">
+    <section class="intro" aria-labelledby="headline">
+      <div>
+        <p class="eyebrow">Architecture · PHP</p>
+        <h1 id="headline">AI writes code.<br>You set the <em>boundaries.</em></h1>
+        <p class="lead">Ask an agent to check whether an order is paid. It might reach for Billing’s private Invoice model. Soda flags the dependency before it spreads to another module.</p>
+        <a class="button" href="#configure">Set up module boundaries <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="review" data-version="draft" role="group" aria-labelledby="review-title">
+        <div class="bar">
+          <strong id="review-title">Is this order paid?</strong>
+          <div class="switch" hidden role="group" aria-label="Compare implementations">
+            <button type="button" data-show="draft" aria-pressed="true">AI draft</button>
+            <button type="button" data-show="revision" aria-pressed="false">Revision</button>
+          </div>
+        </div>
+        <div class="map" aria-hidden="true">
+          <div class="module">Orders<small>CheckPayment</small></div>
+          <svg viewBox="0 0 100 120" preserveAspectRatio="none">
+            <path class="public" d="M0 60 H26 C54 60 41 32 70 32 H98 M89 26 L98 32 89 38"/>
+            <path class="private" d="M0 60 H26 C54 60 41 88 70 88 H98 M89 82 L98 88 89 94"/>
+          </svg>
+          <div class="target">
+            <b>Billing</b>
+            <div class="public">Facades <span>✓</span></div>
+            <div class="private">Models <span>×</span></div>
+          </div>
+        </div>
+        <div class="examples" aria-live="polite">
+          <div data-panel="draft">
+            <pre><code>use App\Modules\Billing\<mark>Models\Invoice</mark>;
+
+return Invoice::where('order_id', $orderId)
+    ->whereNotNull('paid_at')
+    ->exists();</code></pre>
+            <p class="verdict"><strong>× Private dependency</strong>Orders now needs to know how Billing stores payments.</p>
+          </div>
+          <div data-panel="revision" inert>
+            <pre><code>use App\Modules\Billing\<mark>Facades\Billing</mark>;
+
+return Billing::isPaid($orderId);</code></pre>
+            <p class="verdict"><strong>✓ Exported API</strong>Billing can change how it stores payments without changing Orders.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="configure" class="setup" aria-labelledby="setup-title">
+      <div>
+        <p class="eyebrow">ModuleBoundaries · Opt-in</p>
+        <h2 id="setup-title">Decide what each module shares.</h2>
+        <p>Set <code>namespace</code> to the common root. Each namespace directly under <code>App\Modules</code> becomes a module, including Orders and Billing.</p>
+        <p>Choose the public namespaces with <code>exports</code>. Billing can use its own models freely. Other modules can only use its Events, Facades and Attributes, including nested namespaces. New modules follow the same policy automatically.</p>
+        <fieldset hidden>
+          <legend>Try two optional exceptions</legend>
+          <label><input id="shared" type="checkbox" aria-controls="config"><span><strong>Open Access, Support and Audit</strong><code>except</code> lets every module use their internals. Audit still cannot use Billing’s private models. Enable this only if every type in these three modules is shared.</span></label>
+          <label><input id="factories" type="checkbox" aria-controls="config"><span><strong>Skip test data factories</strong><code>exclude()</code> lets matching files reference private models across modules. Other Soda rules still check those files.</span></label>
+        </fieldset>
+        <a class="more" href="rules.html#module_boundaries">Explore the rule and its limits →</a>
+      </div>
+      <div class="file">
+        <div class="bar"><strong>soda.php</strong><button type="button" data-copy="config" hidden>Copy config</button></div>
+        <pre><code id="config">&lt;?php
+
+use Cosmira\Soda\Config\RuleCatalog;
+use Cosmira\Soda\Config\Soda;
+use Cosmira\Soda\Rules\Architecture;
+
+return Soda::configure()
+    ->withPaths(['app/'])
+    ->with(RuleCatalog::standard())
+    ->with([
+        <span data-factory hidden>(</span>new Architecture\ModuleBoundaries(
+            namespace: <i>'App\\Modules'</i>,
+            exports: [
+                <i>'Events'</i>, <i>'Facades'</i>, <i>'Attributes'</i>,
+            ],
+<span data-shared hidden>            except: [<i>'Access'</i>, <i>'Support'</i>, <i>'Audit'</i>],
+</span>        )<span data-factory hidden>)->exclude([
+            __DIR__ . <i>'/app/Modules/*/Database/Factories/*'</i>,
+        ])</span>,
+    ]);</code></pre>
+        <p>Save this file in the project root. If you already have a <code>soda.php</code>, add the rule to your existing checks.</p>
+      </div>
+    </section>
+
+    <section class="workflow" aria-labelledby="workflow-title">
+      <div>
+        <p class="eyebrow">From prompt to pull request</p>
+        <h2 id="workflow-title">Give your agent a way to check its work.</h2>
+        <p>Tell the agent where to find the public API. Then run the same check in CI so a missed instruction shows up before merge.</p>
+        <ol>
+          <li><a href="./#install">Install Soda</a> and commit your <code>soda.php</code>.</li>
+          <li>Add the project instructions to <code>AGENTS.md</code>.</li>
+          <li>Run <code>vendor/bin/soda quality</code> in your <a href="https://github.com/cosmira/soda/blob/v2.3.0/docs/CI.md">CI workflow</a>. Require a passing check before merge.</li>
+        </ol>
+      </div>
+      <div class="file">
+        <div class="bar"><strong>AGENTS.md</strong><button type="button" data-copy="instructions" hidden>Copy instructions</button></div>
+        <pre><code id="instructions">## Module boundaries
+
+Use the APIs exported in soda.php when calling another module. Keep queries and business rules inside the module that owns the data.
+
+Run vendor/bin/soda quality before submitting changes. If Soda reports a private dependency, look for an existing public operation in the target module.
+
+If none exists, explain the missing operation and propose a small public API. Keep the boundary in place. Run the relevant behavior tests after the change.</code></pre>
+      </div>
+    </section>
+
+    <section class="related" aria-labelledby="related-title">
+      <p class="eyebrow">Beyond module boundaries</p>
+      <h2 id="related-title">What else can cross the line?</h2>
+      <p>ModuleBoundaries checks direct PHP type references such as declarations, static calls and object creation. It ignores unused imports. It cannot resolve dynamic class names or container strings. Test that the public API returns the right result for paid and unpaid orders.</p>
+      <div class="links">
+        <a href="rules.html#forbidden_dependencies"><span>Opt-in</span><strong>Keep HTTP out of the domain <span aria-hidden="true">↗</span></strong>Forbid dependencies in one direction, even when the target type is public.</a>
+        <a href="rules.html#no_dependency_cycles"><span>Standard</span><strong>Catch circular dependencies <span aria-hidden="true">↗</span></strong>Spot a cycle when Orders calls Billing and Billing calls back into Orders, even through exported APIs.</a>
+      </div>
+    </section>
+    <p class="copy-status" role="status"></p>
+  </main>
+  <footer class="footer wrap"><a class="footer-note" href="./"><span class="brand-name">soda</span> <span>A little fizz for your PHP.</span></a><nav aria-label="Footer navigation"><a href="https://github.com/cosmira/soda">GitHub</a><a href="https://github.com/cosmira/soda/blob/98a2a8fe12100d70183ce4c3bb68846eb5e2c870/docs/README.md">Docs</a><a href="https://github.com/cosmira/soda/blob/master/LICENSE" aria-label="MIT license">MIT</a></nav></footer>
+</body>
+</html>
