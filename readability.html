@@ -59,13 +59,13 @@
         <div><code>$report-&gt;export(true);</code><span>→</span><code>$report-&gt;toCsv();</code></div>
         <div><code>$report-&gt;export(false);</code><span>→</span><code>$report-&gt;toPdf();</code></div>
       </div>
-      <p class="lead">With a flag, you have to open <code>export()</code> to find out. With named methods, you can check both formats right in the controller.</p>
+      <p class="lead">Here <code>false</code> means PDF. With <code>toPdf()</code>, the controller tells you which file the customer gets.</p>
     </section>
     <section class="pair" id="explore">
       <div>
-        <h2>Is the flag choosing an action?</h2>
-        <p>Soda’s <a href="rules.html#no_mode_parameters">mode parameter check</a> looks at the method body. Here the flag selects two different operations. Expose both methods and update the callers before removing <code>export()</code>.</p>
-        <p>Keep a setter like <code>setVisible($visible)</code> when it simply stores a value.</p>
+        <h2>What happens inside export()?</h2>
+        <p>Soda’s <a href="rules.html#no_mode_parameters">mode parameter check</a> spots a choice between two operations. Expose both methods and migrate the callers before removing <code>export()</code>.</p>
+        <p>A setter like <code>setVisible($visible)</code> simply stores state. It can keep its boolean.</p>
       </div>
       <div class="file">
         <div class="bar"><strong>Report.php</strong></div>
@@ -80,8 +80,8 @@
     <section class="workflow">
       <div>
         <p class="eyebrow">Readability · 2.2 audit</p>
-        <h2>Why guard merging is optional.</h2>
-        <p>We tried 242 guard rewrites. In 28 cases another rule reported more findings. A long boolean expression can cost more attention than two short exits.</p>
+        <h2>When is shorter harder to read?</h2>
+        <p>Two early exits can be easier to follow than one long condition. In our <a href="https://github.com/cosmira/soda/blob/v2.3.0/docs/research/standard-rules/README.md">audit</a>, merging guards triggered extra findings in 28 of 242 cases. That’s why this check is optional.</p>
       </div>
       <ul class="checks">
         <li><a href="rules.html#prefer_combined_guards">Adjacent guards</a> Opt-in</li>

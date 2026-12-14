@@ -78,12 +78,12 @@
           <tr><th scope="row">Reflection</th><td><b>0 / 35</b></td><td><b>22 / 35</b></td></tr>
         </tbody>
       </table>
-      <p>Soda 2.3 reached 83%, below our 95% target. All 13 neutral ratings concerned reflection.</p>
+      <p class="caption">Soda 2.3 reached 83%, below our 95% target. All 13 messages rated neutral by a majority concerned reflection.</p>
     </section>
     <section id="explore" class="setup">
       <div>
         <p class="eyebrow">Blind review · Symfony</p>
-        <h2>How the vote worked.</h2>
+        <h2>How did reviewers vote?</h2>
         <p>We reserved 46 Symfony packages (3,018 PHP files) for this comparison. Three independent sessions of the same AI model saw the code and randomized pairs.</p>
         <p>Two votes made a majority. All reviewers recognized six identical control pairs as ties. The chart excludes those controls.</p>
         <p>Across 228 individual ratings of 2.3, four called a message wrong and two called one harmful. Neither judgment reached a majority for any message.</p>
@@ -100,11 +100,19 @@
         <p class="outcome"><strong>What the sample can tell us</strong>These votes measure advice on three sampled rules. They cannot establish a product-wide false positive rate or predict developer speed.</p>
       </div>
     </section>
-    <section class="notes">
-      <h2>Which findings disappeared?</h2>
-      <p>On Symfony, the mode check went from 28 findings to 20. The reviewers agreed all eight removed signatures should stay intact. Both places where they wanted separate actions still appeared. A useful review can end with a decision to keep the code.</p>
-      <h2>Check the standard rules.</h2>
-      <p>On six Laravel packages and a Sandbox snapshot, the 110 standard checks ran on 216 PHP files. Eight findings disappeared in Laravel Prompts. The dispatcher supplies the key, so splitting the listener would put the choice in the wrong place.</p>
+    <section>
+      <div class="pair">
+        <div>
+          <p class="eyebrow">Symfony · Mode parameters</p>
+          <h2>Which warnings disappeared?</h2>
+          <p>Findings fell from 28 to 20. Reviewers agreed that all eight removed signatures should stay intact. Soda still flagged both methods where reviewers wanted separate actions.</p>
+        </div>
+        <div>
+          <p class="eyebrow">Laravel and Sandbox · 110 standard checks</p>
+          <h2>Why keep a single listener?</h2>
+          <p>All eight removed findings came from Laravel Prompts. The dispatcher supplies the key at runtime. Splitting the listener would force callers to make a choice they cannot predict.</p>
+        </div>
+      </div>
       <table>
         <caption>Standard findings by release</caption>
         <thead>
@@ -116,7 +124,9 @@
           <tr><th>Total</th><td>216</td><td>1,982</td><td>1,974</td></tr>
         </tbody>
       </table>
-      <p>The <a href="https://github.com/cosmira/soda/blob/v2.3.0/docs/research/laravel-audit/packages.json">Laravel manifest</a> pins the package sources. Sandbox requires a saved snapshot. Across <a href="https://github.com/cosmira/soda/blob/v2.3.0/docs/research/laravel-changes/README.md">18 Laravel changes</a>, six increased the finding count, six reduced it and six left it unchanged. A count alone cannot show whether a change improved the code.</p>
+      <p class="caption">The <a href="https://github.com/cosmira/soda/blob/v2.3.0/docs/research/laravel-audit/packages.json">Laravel manifest</a> pins the package sources. Sandbox requires a saved snapshot. Across <a href="https://github.com/cosmira/soda/blob/v2.3.0/docs/research/laravel-changes/README.md">18 Laravel changes</a>, six increased the finding count, six reduced it and six left it unchanged. A count alone cannot show whether a change improved the code.</p>
+    </section>
+    <section class="replay">
       <h2>Replay the Symfony comparison.</h2>
       <p>Use Soda 2.3.0 with Composer dependencies, PHP 8.5.11 and <a href="https://github.com/symfony/symfony/tree/53336f9d72d3bc4a960d0d7b28d24de4474885ae">Symfony 53336f9</a> without its vendor directory. The replay checks four rules, including reassigned parameters. Only three contributed to the message review.</p>
       <div class="file">
@@ -124,7 +134,8 @@
           <strong>From the Soda checkout</strong>
           <button type="button" data-copy="replay" hidden>Copy</button>
         </div>
-        <pre data-language="bash"><code id="replay"><b>php</b> -d memory_limit=1G docs/research/standard-2.3/replay.php /path/to/symfony &gt; findings.jsonl</code></pre>
+        <pre data-language="bash"><code id="replay"><b>php</b> -d memory_limit=1G docs/research/standard-2.3/replay.php \
+    /path/to/symfony &gt; findings.jsonl</code></pre>
       </div>
       <p>Compare the <a href="https://github.com/cosmira/soda/blob/v2.3.0/docs/research/standard-2.3/messages.csv">raw ratings</a>, <a href="https://github.com/cosmira/soda/blob/v2.3.0/docs/research/standard-2.3/parameters.csv">signature decisions</a> and <a href="https://github.com/cosmira/soda/blob/v2.3.0/docs/research/standard-2.3/review-order.csv">presentation order</a>. Replaying the checks reproduces findings. New reviewers may judge them differently.</p>
     </section>

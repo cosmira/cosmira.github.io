@@ -56,10 +56,10 @@
           <p class="lead">On a $60 order, the banner promises free shipping but checkout charges for delivery. Someone changed only one of three checks.</p>
         </div>
       </div>
-      <div class="pair">
+      <div class="pair comparison">
         <div>
-          <h2>Three places to edit</h2>
-          <p>Before the change, Soda finds this check in the banner, checkout and shipping estimator. Prices are in dollars.</p>
+          <h2>Three copies of the old rule</h2>
+          <p>Soda finds the same check in the banner, the shipping estimate and checkout. Each reads two fields on the cart.</p>
           <div class="file">
             <div class="bar"><strong>Repeated in all three</strong></div>
             <pre><code id="decision">return $cart-&gt;subtotal &gt;= 50
@@ -67,8 +67,8 @@
           </div>
         </div>
         <div>
-          <h2>One shipping rule</h2>
-          <p>Give Cart the decision. All three callers now ask <code>$cart-&gt;shipsFree()</code>.</p>
+          <h2>One decision on Cart</h2>
+          <p>Move both checks to <code>Cart</code>. Raise the threshold there and have all three callers ask <code>$cart-&gt;shipsFree()</code>.</p>
           <div class="file">
             <div class="bar"><strong>Cart.php</strong></div>
             <pre><code id="policy">public function shipsFree(): bool
@@ -81,13 +81,26 @@
       </div>
     </section>
     <section class="pair" id="explore">
-      <h2>What if the banner advertises a separate promotion?</h2>
-      <p>A seasonal banner may follow a different schedule. Share the decision only where the same policy applies.</p>
+      <div>
+        <p class="eyebrow">Boundary cases</p>
+        <h2>Do all three agree at $75?</h2>
+        <p>Check the banner, estimate and checkout with the same cart. At exactly $75, a standard parcel ships free. An oversized parcel still costs extra.</p>
+        <p>If the banner advertises a separate promotion, give that offer its own eligibility check.</p>
+      </div>
+      <table>
+        <caption>Delivery charge by cart subtotal</caption>
+        <thead><tr><th>Cart</th><th>Standard</th><th>Oversized</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">$60</th><td>Paid</td><td>Paid</td></tr>
+          <tr><th scope="row">$75</th><td>Free</td><td>Paid</td></tr>
+          <tr><th scope="row">$90</th><td>Free</td><td>Paid</td></tr>
+        </tbody>
+      </table>
     </section>
     <section class="related" aria-label="Further reading">
-      <p class="eyebrow">Keep exploring</p>
-      <h2>Where else does behavior hide?</h2>
-      <p>Look for <a class="more" href="rules.html#fragmented_owner_behavior">separate operations on one object</a> or <a class="more" href="rules.html#scattered_owner_concern">related methods scattered through a class</a>. Group them before deciding whether a trait would help.</p>
+      <p class="eyebrow">Related checks</p>
+      <h2>Who owns the decision?</h2>
+      <p>Look for <a href="rules.html#fragmented_owner_behavior">operations on one object</a> spread across callers. Once they live together, check whether <a href="rules.html#scattered_owner_concern">related methods</a> are easy to find.</p>
       <div class="links">
         <a href="rules.html#repeated_foreign_state_decision"><span>Standard</span><strong>Repeated decisions <span aria-hidden="true">↗</span></strong>See the exact matching rules and configure minConsumers.</a>
         <a href="rules.html#repeated_foreign_state_update"><span>Standard</span><strong>Repeated updates <span aria-hidden="true">↗</span></strong>Find callers that make the same changes to another object.</a>

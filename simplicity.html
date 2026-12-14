@@ -77,20 +77,33 @@
         </div>
         <div>
           <h2>Call storage directly.</h2>
-          <p>Soda flags the class because every call goes straight through. If you control its callers, inject the same storage service into the controller.</p>
+          <p>Soda flags <code>InvoiceDownloads</code> because its only method forwards the path unchanged. Check who constructs the class and who calls it.</p>
           <div class="file">
             <div class="bar"><strong>Controller</strong></div>
             <pre><code id="direct">return $storage-&gt;download($path);</code></pre>
           </div>
+          <p>If you control those callers, inject the same storage service into the controller. Check that the download still returns the same file.</p>
         </div>
       </div>
     </section>
     <section id="explore" class="pair">
-      <h2>When would you keep it?</h2>
-      <p>If InvoiceDownloads checks that the invoice belongs to the customer, removing it would bypass authorization. Keep that check and test that a different customer cannot download the file.</p>
+      <div>
+        <p class="eyebrow">A reason to keep the class</p>
+        <h2>Who can download the invoice?</h2>
+        <p>Suppose the class also checks ownership. Calling storage directly would let a customer request someone else’s invoice. Keep the check where every download passes through it.</p>
+      </div>
+      <div class="file">
+        <div class="bar"><strong>Authorization before download</strong></div>
+        <pre><code id="authorized">if (! $invoice-&gt;belongsTo($customer)) {
+    throw new AccessDenied();
+}
+
+return $this-&gt;storage-&gt;download($invoice-&gt;path);</code></pre>
+        <p>Test that a rejected request never reaches storage.</p>
+      </div>
     </section>
     <section class="related" aria-label="Further reading">
-      <p class="eyebrow">Keep exploring</p>
+      <p class="eyebrow">Related checks</p>
       <div class="links">
         <a href="rules.html#max_delegation_depth"><span>Standard</span><strong>Trace the entire chain <span aria-hidden="true">↗</span></strong>See how Soda counts transparent calls across classes.</a>
         <a href="rules.html#no_trivial_delegating_classes"><span>Standard</span><strong>Review a single wrapper <span aria-hidden="true">↗</span></strong>Learn which classes qualify and how to preserve external contracts.</a>

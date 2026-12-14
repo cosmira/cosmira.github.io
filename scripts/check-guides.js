@@ -47,6 +47,19 @@ async page => {
         for (const selector of examples[name]) {
           if (!await page.locator(selector).first().isVisible()) throw new Error('Missing ' + selector);
         }
+        const misplaced = await page.locator('main p').evaluateAll(paragraphs =>
+          paragraphs.filter(p => {
+            if (getComputedStyle(p).textAlign !== 'center') return false;
+            const box = p.getBoundingClientRect();
+            const parent = p.parentElement.getBoundingClientRect();
+            return Math.abs(box.left + box.right - parent.left - parent.right) > 2;
+          }).map(p => p.innerText));
+        if (misplaced.length) throw new Error('Off-center caption on ' + name + ': ' + misplaced.join(', '));
+        if (name === 'business-logic' && width > 900) {
+          const [before, after] = await page.locator('.comparison .file').evaluateAll(files =>
+            files.map(file => file.getBoundingClientRect()));
+          if (before.top !== after.top || before.bottom !== after.bottom) throw new Error('Uneven price examples');
+        }
         const artwork = page.locator('.illustrated svg');
         if (await artwork.count()) {
           const { width, height } = await artwork.boundingBox();

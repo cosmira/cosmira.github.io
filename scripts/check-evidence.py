@@ -89,10 +89,27 @@ def rules(source):
 
 
 shipping = (site / 'business-logic.html').read_text()
-for decision, policy in [(snippet(shipping, 'decision'), ''), ('return $cart->shipsFree();', snippet(shipping, 'policy'))]:
-    cart = 'final class Cart { public int $subtotal; public bool $oversized; ' + policy + ' }'
+cart = 'final class Cart { public int $subtotal; public bool $oversized; ' + snippet(shipping, 'policy') + ' }'
+for decision, repeated in [(snippet(shipping, 'decision'), True), ('return $cart->shipsFree();', False)]:
     callers = ''.join(f'\nfunction {name}(Cart $cart): bool {{ {decision} }}' for name in ['banner', 'checkout', 'estimate'])
-    assert ('repeated_foreign_state_decision' in rules(cart + callers)) == (policy == '')
+    assert ('repeated_foreign_state_decision' in rules(cart + callers)) == repeated
+
+# Evaluate every cell in the shipping example with the displayed Cart method.
+rows = re.findall(r'<tr><th scope="row">\$(\d+)</th><td>(\w+)</td><td>(\w+)</td>', shipping)
+assert [int(row[0]) for row in rows] == [60, 75, 90]
+probe = """
+$cart = new Cart;
+foreach (json_decode($argv[1]) as $subtotal) {
+    $cart->subtotal = $subtotal;
+    foreach ([false, true] as $oversized) {
+        $cart->oversized = $oversized;
+        echo $cart->shipsFree() ? "Free\\n" : "Paid\\n";
+    }
+}
+"""
+subtotals = json.dumps([int(row[0]) for row in rows])
+actual = subprocess.check_output(['php', '-r', cart + probe, subtotals], text=True)
+assert actual.splitlines() == [charge for _, *charges in rows for charge in charges]
 
 wrapper = snippet((site / 'simplicity.html').read_text(), 'wrapper')
 assert 'no_trivial_delegating_classes' in rules(wrapper)
