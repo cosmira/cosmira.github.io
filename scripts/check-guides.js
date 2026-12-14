@@ -40,6 +40,16 @@ async page => {
         if (plain.length) throw new Error('Unhighlighted code on ' + name + ': ' + plain.join(', '));
       }
       if (name === 'duplication') await page.locator('.source summary').click();
+      if (name === 'ai-agents') {
+        if (await page.locator('main select').count()) throw new Error('Expected one shared checklist');
+        await page.locator('.cursor summary').click();
+        await page.locator('.report summary').click();
+        const overflow = await page.locator('pre').evaluateAll(blocks =>
+          blocks.some(block => block.scrollWidth > block.clientWidth + 1));
+        if (overflow) throw new Error('Agent code exceeds the panel at ' + width);
+        const checklist = await page.locator('#agents').innerText();
+        if (!checklist.includes('vendor/bin/soda quality')) throw new Error('Missing Soda command');
+      }
       for (const comparison of await page.locator('[data-comparison]').all()) {
         const height = (await comparison.boundingBox()).height;
         const select = comparison.locator('select');
@@ -55,18 +65,16 @@ async page => {
               throw new Error('The diagram and PHP disagree');
             }
           }
+          if (await pane.locator('.counts').count()) {
+            const counts = await pane.locator('dd').allTextContents();
+            if (counts.join('/') !== ['0/1', '1/0'][index]) throw new Error('Incorrect delivery counts');
+          }
           for (const option of await pane.locator('.vote button').all()) {
             await option.click();
             if (!await pane.locator('.answer a').first().isVisible()) throw new Error('Missing explanation');
           }
           if (height !== (await comparison.boundingBox()).height) {
             throw new Error('Height changed on ' + name + ' at ' + width);
-          }
-          for (const button of await comparison.locator('[data-copy]:visible').all()) {
-            await checkCopy(button);
-            if (!await pane.evaluate(el => window.copied === el.querySelector('code').innerText)) {
-              throw new Error('Copied instructions differ from the selected file');
-            }
           }
         }
       }

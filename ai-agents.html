@@ -6,10 +6,10 @@
   <meta name="theme-color" content="#f7f4ec" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#201e1b" media="(prefers-color-scheme: dark)">
   <title>AI agents and PHP code review — Soda</title>
-  <meta name="description" content="You asked for a queued notification. The agent added a way to send it immediately. Can the caller tell which path runs?">
+  <meta name="description" content="The welcome email should wait for a worker. Soda catches a confusing flag. A test catches an email sent too soon.">
   <link rel="canonical" href="https://cosmira.github.io/ai-agents.html">
   <meta property="og:title" content="AI agents and PHP code review — Soda">
-  <meta property="og:description" content="You asked for a queued notification. The agent added a way to send it immediately. Can the caller tell which path runs?">
+  <meta property="og:description" content="The welcome email should wait for a worker. Soda catches a confusing flag. A test catches an email sent too soon.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://cosmira.github.io/ai-agents.html">
   <meta property="og:image" content="https://cosmira.github.io/assets/social-card.png">
@@ -46,21 +46,21 @@
       <a class="github" aria-label="GitHub" href="https://github.com/cosmira/soda"><svg aria-hidden="true"><use href="#github"/></svg> GitHub</a>
     </nav>
   </header>
-  <main id="main" class="wrap guide">
+  <main id="main" class="wrap guide agents">
     <section class="intro" aria-labelledby="headline">
       <div>
         <p class="eyebrow">AI Agents · Soda</p>
-        <h1 id="headline">What did your <em>agent miss?</em></h1>
-        <p class="lead">You asked for a queued notification. The agent added a way to send it immediately. Can the caller tell which path runs?</p>
-        <a class="button" href="#explore">Get the instructions <span aria-hidden="true">↓</span></a>
+        <h1 id="headline">Did your agent <em>queue the email?</em></h1>
+        <p class="lead">The welcome email should wait for a worker. Soda catches a confusing flag. A test catches an email sent too soon.</p>
+        <a class="button" href="#explore">Get the checklist <span aria-hidden="true">↓</span></a>
       </div>
       <div class="review">
         <div data-comparison>
           <div class="bar">
-            <strong>Delivery task</strong>
+            <strong>Welcome email</strong>
             <div class="switch" hidden>
-              <button type="button" data-option="0" aria-pressed="true">Draft</button>
-              <button type="button" data-option="1" aria-pressed="false">Check</button>
+              <button type="button" data-option="0" aria-pressed="true">AI draft</button>
+              <button type="button" data-option="1" aria-pressed="false">Soda</button>
               <button type="button" data-option="2" aria-pressed="false">Revision</button>
             </div>
           </div>
@@ -68,115 +68,126 @@
             <div class="pane">
               <pre><code>&lt;?php
 
-function deliver(Message $message, bool $queued): Receipt
-{
+function deliver(
+    Message $message,
+    bool $queued,
+): Receipt {
     return $queued
         ? $message-&gt;enqueue()
         : $message-&gt;send();
 }</code></pre>
-              <p class="outcome"><strong>Prompt · Queue a notification</strong>Does <code>deliver($message, true)</code> queue the notification or send it now?</p>
+              <p class="outcome"><strong>What does true mean?</strong><code>deliver($email, true)</code><br>Queue it or send it now?</p>
             </div>
             <div class="pane" inert>
               <pre data-language="bash"><code><b>vendor/bin/soda</b> quality src/
 
-src/Example.php · line 5
-no_mode_parameters
+src/Example.php · line 7
+<b>no_mode_parameters</b>
 
-$queued selects between send() and enqueue().</code></pre>
-              <p class="outcome"><strong>1 finding · Exit 1 · Summary</strong>The task only calls for a queue. Remove the flag and call <code>enqueue()</code> directly.</p>
+$queued selects between
+send() and enqueue().</code></pre>
+              <p class="outcome"><strong>1 finding · Exit 1</strong>The task only calls for a queue. Remove the flag and call <code>enqueue()</code> directly.</p>
             </div>
             <div class="pane" inert>
               <pre><code>&lt;?php
 
-function notify(Message $message): Receipt
-{
+function notify(
+    Message $message,
+): Receipt {
     return $message-&gt;enqueue();
 }</code></pre>
-              <p class="outcome"><strong>0 findings · Exit 0</strong>Check the behavior too. One notification should enter the queue and none should go out immediately.</p>
+              <p class="outcome"><strong>0 findings · Exit 0</strong>The agent removed the flag. Now check that the email actually waits in the queue.</p>
             </div>
           </div>
         </div>
       </div>
     </section>
-    <section id="explore" class="setup">
+    <section class="setup delivery" aria-labelledby="test-heading">
+      <div>
+        <p class="eyebrow">The behavior test</p>
+        <h2 id="test-heading">Both pass Soda. Only one waits.</h2>
+        <p>The customer should receive one welcome email after the queue worker runs. Sending it during signup would slow down the request.</p>
+        <p>Switch the call inside <code>notify()</code> to compare the recorded results. The test expects one queued email and zero immediate sends.</p>
+      </div>
+      <div class="file" data-comparison>
+        <div class="bar">
+          <strong>notify()</strong>
+          <div class="switch" hidden>
+            <button type="button" data-option="0" aria-pressed="true">send()</button>
+            <button type="button" data-option="1" aria-pressed="false">enqueue()</button>
+          </div>
+        </div>
+        <div class="panes" aria-live="polite">
+          <div class="pane">
+            <pre><code>return $message-&gt;send();</code></pre>
+            <dl class="counts">
+              <div><dt>Queued</dt><dd>0</dd></div>
+              <div><dt>Sent now</dt><dd>1</dd></div>
+            </dl>
+            <p class="outcome"><strong class="failed">× Test failed</strong>The email went out before the worker ran.</p>
+          </div>
+          <div class="pane" inert>
+            <pre><code>return $message-&gt;enqueue();</code></pre>
+            <dl class="counts">
+              <div><dt>Queued</dt><dd>1</dd></div>
+              <div><dt>Sent now</dt><dd>0</dd></div>
+            </dl>
+            <p class="outcome"><strong>✓ Test passed</strong>One email is waiting for the worker.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="explore" class="setup" aria-labelledby="instructions-title">
       <div>
         <p class="eyebrow">Project instructions</p>
-        <h2>Give the agent a checklist.</h2>
-        <p>Commit <code>soda.php</code> so the agent and CI check the same code. Add the checklist to the instructions your team already uses.</p>
-        <p>Use <code>AGENTS.md</code> for Codex or <code>CLAUDE.md</code> for Claude Code. For Cursor, save the rule as <code>.cursor/rules/quality.mdc</code>.</p>
-      </div>
-      <div class="file">
-        <div data-comparison>
-          <div class="bar">
-            <select aria-label="Instructions" hidden>
-              <option value="0">AGENTS.md</option>
-              <option value="1">CLAUDE.md</option>
-              <option value="2">Cursor</option>
-            </select>
-            <button type="button" data-copy="agents" hidden>Copy</button>
-          </div>
-          <div class="panes" aria-live="polite">
-            <div class="pane">
-              <pre data-language="markdown"><code id="agents">## PHP quality
-
-- Read soda.php before editing.
-- Run vendor/bin/soda quality.
-- Fix the cause. Preserve public behavior.
-- Keep thresholds and exclusions intact.
-- Report unrelated findings separately.
-- Run tests and recheck Soda.</code></pre>
+        <h2 id="instructions-title">One checklist for your agents.</h2>
+        <p>Commit <code>soda.php</code> so the agent and CI use the same rules. Add the checklist to the file your agent reads.</p>
+        <dl class="destinations">
+          <div><dt>Codex</dt><dd><code>AGENTS.md</code></dd></div>
+          <div><dt>Claude Code</dt><dd><code>CLAUDE.md</code></dd></div>
+        </dl>
+        <details class="cursor">
+          <summary>Using Cursor?</summary>
+          <p>Save the checklist in <code>.cursor/rules/quality.mdc</code> with this header above it.</p>
+          <div class="file">
+            <div class="bar">
+              <strong>Cursor header</strong>
+              <button type="button" data-copy="cursor" hidden>Copy header</button>
             </div>
-            <div class="pane" inert>
-              <pre data-language="markdown"><code id="claude">## PHP quality
-
-- Read soda.php before editing.
-- Run vendor/bin/soda quality.
-- Fix the cause. Preserve public behavior.
-- Keep thresholds and exclusions intact.
-- Report unrelated findings separately.
-- Run tests and recheck Soda.</code></pre>
-            </div>
-            <div class="pane" inert>
-              <pre data-language="markdown"><code id="cursor">---
+            <pre data-language="yaml"><code id="cursor">---
 description: PHP quality checks
 globs: "**/*.php"
 alwaysApply: false
----
-
-## PHP quality
-
-- Read soda.php before editing.
-- Run vendor/bin/soda quality.
-- Fix the cause. Preserve public behavior.
-- Keep thresholds and exclusions intact.
-- Report unrelated findings separately.
-- Run tests and recheck Soda.</code></pre>
-            </div>
+---</code></pre>
           </div>
-        </div>
+        </details>
       </div>
-    </section>
-    <section class="routine" aria-label="Agent review workflow">
-      <ol>
-        <li>Describe the task</li>
-        <li>Draft the code</li>
-        <li>Run Soda</li>
-        <li>Review findings</li>
-        <li>Test behavior</li>
-        <li>Human review</li>
-      </ol>
-      <p>This example adds a new feature. For an existing API, check every caller before removing immediate delivery.</p>
+      <div class="file">
+        <div class="bar">
+          <strong>Markdown</strong>
+          <button type="button" data-copy="agents" hidden>Copy checklist</button>
+        </div>
+        <pre data-language="markdown"><code id="agents">## PHP quality
+
+- Read `soda.php` before editing.
+- Run `vendor/bin/soda quality`.
+- Fix the cause of each new finding.
+- Preserve existing public behavior.
+- Keep thresholds and exclusions.
+- List unrelated findings separately.
+- Test the requested behavior.
+- Run Soda again before review.</code></pre>
+      </div>
     </section>
     <section class="workflow">
       <div>
         <p class="eyebrow">GitHub Actions</p>
-        <h2>What stops a merge?</h2>
-        <p>Save this workflow as <code>.github/workflows/quality.yml</code>. Set the PHP version to match your project and require the Soda job before merging.</p>
-        <p>A passing check tells you the code follows the configured rules. Run a delivery test in CI to confirm what happens when someone calls <code>notify()</code>.</p>
+        <h2>Check every pull request.</h2>
+        <p>Save this workflow as <code>.github/workflows/quality.yml</code> and choose the PHP version your project uses.</p>
+        <p>Require the Soda job and your test suite before merging. They answer different questions.</p>
         <ul class="expectations">
-          <li>One message enters the queue.</li>
-          <li>No message goes out immediately.</li>
-          <li>The caller gets the queue receipt.</li>
+          <li><strong>Soda</strong> · Does the change follow the configured rules?</li>
+          <li><strong>Tests</strong> · Did the message enter the queue exactly once?</li>
         </ul>
       </div>
       <div class="file">
@@ -201,26 +212,35 @@ jobs:
           php-version: '8.4'
           coverage: none
           tools: composer:v2
-      - run: composer install --prefer-dist --no-interaction --no-progress
+      - run: &gt;-
+          composer install
+          --prefer-dist
+          --no-interaction
+          --no-progress
       - run: vendor/bin/soda --no-ansi</code></pre>
       </div>
     </section>
     <section class="notes">
-      <h2>Point the agent to line 5.</h2>
-      <p>Run this from the project root. Exit code 1 can also mean invalid configuration. Keep the exit status and read the JSON report. Each violation includes a rule, file, line and recommendation. The path below is shortened for display.</p>
+      <h2>Give the agent the exact line.</h2>
+      <p>Run this from the project root. The JSON report points to the flag on line 7 of the draft. Keep the exit status in CI, since an invalid configuration can also return 1.</p>
       <div class="file">
         <div class="bar">
           <strong>Shell</strong>
-          <button type="button" data-copy="json-command" hidden>Copy</button>
+          <button type="button" data-copy="json-command" hidden>Copy command</button>
         </div>
         <pre data-language="bash"><code id="json-command"><b>mkdir</b> -p build
-<b>vendor/bin/soda</b> quality --report-type=json --report-file=build/soda.json</code></pre>
+<b>vendor/bin/soda</b> quality src/ \
+    --report-type=json \
+    --report-file=build/soda.json</code></pre>
       </div>
-      <div class="file">
-        <div class="bar">
-          <strong>build/soda.json · Draft</strong>
-        </div>
-        <pre data-language="json"><code>{
+      <details class="report">
+        <summary>View the draft report</summary>
+        <div class="file">
+          <div class="bar">
+            <strong>build/soda.json</strong>
+            <button type="button" data-copy="report" hidden>Copy JSON</button>
+          </div>
+          <pre data-language="json"><code id="report">{
   "schema_version": 4,
   "passed": false,
   "violations": [
@@ -229,15 +249,17 @@ jobs:
       "file": "src/Example.php",
       "method": null,
       "class": null,
-      "line": 5,
+      "line": 7,
       "value": 1,
       "threshold": 0,
-      "message": "Parameter $queued selects distinct operations at lines 5. Look for calls where true or false hides the action. Keep one setter if callers pass a state to apply.",
+      "message": "Parameter $queued selects distinct operations at lines 7. Look for calls where true or false hides the action. Keep one setter if callers pass a state to apply.",
       "recommendation": "Name the actions callers choose. Keep data-driven dispatch together."
     }
   ]
 }</code></pre>
-      </div>
+        </div>
+        <p>The example uses a project-relative file path for readability.</p>
+      </details>
     </section>
     <section class="related" aria-label="Further reading">
       <p class="eyebrow">Keep exploring</p>
