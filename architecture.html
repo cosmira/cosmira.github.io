@@ -83,30 +83,25 @@ return Billing::isPaid($orderId);</code></pre>
       <div>
         <p class="eyebrow">ModuleBoundaries · Opt-in</p>
         <h2 id="setup-title">Decide what each module shares.</h2>
-        <p>Set <code>namespace</code> to the common root. Each namespace directly under <code>App\Modules</code> becomes a module, including Orders and Billing.</p>
-        <p>Choose the public namespaces with <code>exports</code>. Billing can use its own models freely. Other modules can only use its Events, Facades and Attributes, including nested namespaces. New modules follow the same policy automatically.</p>
+        <p>Each direct child of <code>App\Modules</code> is a module. Billing owns its models. Orders can only use what Billing exports.</p>
+        <p>Choose the public namespaces once. The same boundaries apply to every new module.</p>
         <fieldset hidden>
-          <legend>Select exceptions to include in soda.php</legend>
+          <legend>Optional exceptions</legend>
           <label>
             <input id="shared" type="checkbox" aria-controls="config">
-            <span><strong>Open Access, Support and Audit</strong>
-              <code>except: ['Access', 'Support', 'Audit']</code>
-              Only select this if every module may use their internals. Audit still cannot use Billing’s private models.
-            </span>
+            <span><strong>Share Access, Support and Audit</strong>Allow all modules to use any type in these three.</span>
           </label>
           <label>
             <input id="factories" type="checkbox" aria-controls="config">
-            <span><strong>Skip test data factories</strong>
-              <code>->exclude(['…/Factories/*'])</code>
-              Matching files can use private models across modules. Other Soda rules still apply.
-            </span>
+            <span><strong>Skip database factories</strong>Only skip this rule. Other checks still run.</span>
           </label>
         </fieldset>
         <a class="more" href="rules.html#module_boundaries">Explore the rule and its limits →</a>
       </div>
       <div class="file">
         <div class="bar"><strong>soda.php</strong><button type="button" data-copy="config" hidden>Copy config</button></div>
-        <pre><code id="config">&lt;?php
+        <pre><code id="config">
+<span>&lt;?php
 
 use Cosmira\Soda\Config\RuleCatalog;
 use Cosmira\Soda\Config\Soda;
@@ -120,11 +115,13 @@ return Soda::configure()
             namespace: <i>'App\\Modules'</i>,
             exports: [
                 <i>'Events'</i>, <i>'Facades'</i>, <i>'Attributes'</i>,
-            ],<span
-            data-shared hidden>            except: [<i>'Access'</i>, <i>'Support'</i>, <i>'Audit'</i>],</span><span
-            class="closing">        )<span data-factory hidden>)->exclude([
+            ],</span>
+<span data-shared hidden>            except: [<i>'Access'</i>, <i>'Support'</i>, <i>'Audit'</i>],</span>
+<span class="closing">        )<span data-factory hidden>)->exclude([
             __DIR__ . <i>'/app/Modules/*/Database/Factories/*'</i>,
-        ])</span>,</span>    ]);</code></pre>
+        ])</span>,</span>
+<span>    ]);</span>
+</code></pre>
         <p>Save this file in the project root. If you already have a <code>soda.php</code>, add the rule to your existing checks.</p>
       </div>
     </section>
