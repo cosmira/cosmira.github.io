@@ -6,16 +6,17 @@
   <meta name="theme-color" content="#f7f4ec" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#201e1b" media="(prefers-color-scheme: dark)">
   <title>Business logic in PHP — Soda</title>
-  <meta name="description" content="An agent adds search by copying the visibility check from a controller. A notification already uses it too. What happens when the policy changes?">
+  <meta name="description" content="An author archives a post. It vanishes from search but stays on the homepage. Where should the visibility check live?">
   <link rel="canonical" href="https://cosmira.github.io/business-logic.html">
   <meta property="og:title" content="Business logic in PHP — Soda">
-  <meta property="og:description" content="An agent adds search by copying the visibility check from a controller. A notification already uses it too. What happens when the policy changes?">
+  <meta property="og:description" content="An author archives a post. It vanishes from search but stays on the homepage. Where should the visibility check live?">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://cosmira.github.io/business-logic.html">
   <meta property="og:image" content="https://cosmira.github.io/assets/social-card.png">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='20' fill='%23f2d66d'/%3E%3Ccircle cx='25' cy='36' r='12' fill='%23be3528'/%3E%3Ccircle cx='43' cy='20' r='7' fill='%23be3528'/%3E%3Ccircle cx='45' cy='43' r='5' fill='%23be3528'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="assets/site.css">
   <link rel="stylesheet" href="assets/guides.css">
+  <script src="assets/highlight-11.12.0.js" defer></script>
   <script src="assets/guides.js" defer></script>
   <script src="assets/navigation.js" defer></script>
 </head>
@@ -49,14 +50,14 @@
     <section class="intro" aria-labelledby="headline">
       <div>
         <p class="eyebrow">Business Logic · Soda</p>
-        <h1 id="headline">One business rule.<br><em>One place to change it.</em></h1>
-        <p class="lead">An agent adds search by copying the visibility check from a controller. A notification already uses it too. What happens when the policy changes?</p>
+        <h1 id="headline">Change the rule <em>in one place.</em></h1>
+        <p class="lead">An author archives a post. It vanishes from search but stays on the homepage. Where should the visibility check live?</p>
         <a class="button" href="#explore">Change the requirement <span aria-hidden="true">↓</span></a>
       </div>
       <div class="review">
         <div data-comparison>
           <div class="bar">
-            <strong>Can readers see this post?</strong>
+            <strong>Post visibility</strong>
             <div class="switch" hidden>
               <button type="button" data-option="0" aria-pressed="true">Before</button>
               <button type="button" data-option="1" aria-pressed="false">After</button>
@@ -65,14 +66,14 @@
           <div class="panes" aria-live="polite">
             <div class="pane">
               <dl class="calls">
-                <dt>Controller</dt><dd><code>$post-&gt;published &amp;&amp; ! $post-&gt;deleted</code></dd><dt>Notification</dt><dd><code>$post-&gt;published &amp;&amp; ! $post-&gt;deleted</code></dd><dt>Search</dt><dd><code>$post-&gt;published &amp;&amp; ! $post-&gt;deleted</code></dd>
+                <dt>Homepage</dt><dd><code>$post-&gt;published &amp;&amp; ! $post-&gt;deleted</code></dd><dt>Notifications</dt><dd><code>$post-&gt;published &amp;&amp; ! $post-&gt;deleted</code></dd><dt>Search</dt><dd><code>$post-&gt;published &amp;&amp; ! $post-&gt;deleted</code></dd>
               </dl>
-              <p class="outcome"><strong>3 copies of one decision</strong>Each caller knows how publication and deletion interact.</p>
+              <p class="outcome"><strong>Before the archive feature</strong>Hiding archived posts means remembering to edit all three checks.</p>
             </div>
             <div class="pane" inert>
               <div class="decision">
                 <div>
-                  <span>Controller</span><span>Notification</span><span>Search</span>
+                  <span>Homepage</span><span>Notifications</span><span>Search</span>
                 </div>
                 <svg aria-hidden="true" viewBox="0 0 100 120" preserveAspectRatio="none">
                   <path d="M0 10 C52 10 38 60 78 60 M0 110 C52 110 38 60 78 60 M0 60 H96 M85 54 L96 60 85 66"/>
@@ -89,7 +90,7 @@
       <div>
         <p class="eyebrow">Change request</p>
         <h2>Hide archived posts.</h2>
-        <p>With three copies, the team has to find and update three conditions. With the decision on <code>Post</code>, one edit covers every caller.</p>
+        <p>Move the shared condition to <code>Post</code>. Select “Hide archived” to see the only line that changes for all three callers.</p>
         <div class="edits">
           <span>Repeated checks <b>3 edits</b></span><span>Named method <b>1 edit</b></span>
         </div>
@@ -120,7 +121,7 @@
         &amp;&amp; ! $this-&gt;deleted
         &amp;&amp; ! $this-&gt;archived;
 }</code></pre>
-              <p class="outcome"><strong>1 method to edit</strong>An archived post now disappears from all three places.</p>
+              <p class="outcome"><strong>One new check on Post</strong>Archived posts leave the homepage, search results and notifications together.</p>
             </div>
           </div>
         </div>
@@ -138,14 +139,14 @@
           <strong>Review with your agent</strong>
           <button type="button" data-copy="owner-prompt" hidden>Copy</button>
         </div>
-        <pre><code id="owner-prompt">Find every caller that checks visibility.
-Which of them must change together?
+        <pre data-language="markdown"><code id="owner-prompt">## Hide archived posts
 
-Move the shared decision to Post.
-Keep access checks that depend on the viewer
-with the code that knows the viewer.
+1. Compare the homepage, search and notifications.
+2. Move the shared visibility check to Post.
+3. Keep moderator access separate.
 
-Test all three entry points.</code></pre>
+Test all three entry points with an archived post.
+Verify that a published post still appears.</code></pre>
       </div>
     </section>
     <section class="related" aria-label="Further reading">

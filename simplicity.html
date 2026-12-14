@@ -6,16 +6,17 @@
   <meta name="theme-color" content="#f7f4ec" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#201e1b" media="(prefers-color-scheme: dark)">
   <title>Simpler PHP call paths — Soda</title>
-  <meta name="description" content="Follow an order from checkout to storage. Which classes make a decision, and which only pass the same argument along?">
+  <meta name="description" content="Four classes pass the same order along. Now a customer pastes an address with extra spaces. Which class should trim them?">
   <link rel="canonical" href="https://cosmira.github.io/simplicity.html">
   <meta property="og:title" content="Simpler PHP call paths — Soda">
-  <meta property="og:description" content="Follow an order from checkout to storage. Which classes make a decision, and which only pass the same argument along?">
+  <meta property="og:description" content="Four classes pass the same order along. Now a customer pastes an address with extra spaces. Which class should trim them?">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://cosmira.github.io/simplicity.html">
   <meta property="og:image" content="https://cosmira.github.io/assets/social-card.png">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='20' fill='%23f2d66d'/%3E%3Ccircle cx='25' cy='36' r='12' fill='%23be3528'/%3E%3Ccircle cx='43' cy='20' r='7' fill='%23be3528'/%3E%3Ccircle cx='45' cy='43' r='5' fill='%23be3528'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="assets/site.css">
   <link rel="stylesheet" href="assets/guides.css">
+  <script src="assets/highlight-11.12.0.js" defer></script>
   <script src="assets/guides.js" defer></script>
   <script src="assets/navigation.js" defer></script>
 </head>
@@ -49,8 +50,8 @@
     <section class="intro" aria-labelledby="headline">
       <div>
         <p class="eyebrow">Simplicity · Soda</p>
-        <h1 id="headline">How many stops<br>to <em>save an order?</em></h1>
-        <p class="lead">Follow an order from checkout to storage. Which classes make a decision, and which only pass the same argument along?</p>
+        <h1 id="headline">How many steps to <em>save an order?</em></h1>
+        <p class="lead">Four classes pass the same order along. Now a customer pastes an address with extra spaces. Which class should trim them?</p>
         <a class="button" href="#explore">Review the shortcut <span aria-hidden="true">↓</span></a>
       </div>
       <div class="review">
@@ -58,8 +59,8 @@
           <div class="bar">
             <strong>Call path</strong>
             <div class="switch" hidden>
-              <button type="button" data-option="0" aria-pressed="true">Forward</button>
-              <button type="button" data-option="1" aria-pressed="false">Normalize</button>
+              <button type="button" data-option="0" aria-pressed="true">Original</button>
+              <button type="button" data-option="1" aria-pressed="false">Trim address</button>
               <button type="button" data-option="2" aria-pressed="false">Simplify</button>
             </div>
           </div>
@@ -79,17 +80,17 @@
                 <li><code>Checkout</code><span>forwards</span></li>
                 <li><code>OrderService</code><span>forwards</span></li>
                 <li><code>OrderManager</code><span>forwards</span></li>
-                <li><code>OrderSaver</code><span class="action">normalizes</span></li>
+                <li><code>OrderSaver</code><span class="action">trims address</span></li>
                 <li><code>OrderRepository</code><span>persists</span></li>
               </ol>
-              <p class="outcome"><strong>3 forwards · keep the adapter</strong>OrderSaver now changes the data. The transparent chain stops there.</p>
+              <p class="outcome"><strong>3 forwards · keep OrderSaver</strong>OrderSaver trims the shipping address. Removing it would leave extra spaces in the database.</p>
             </div>
             <div class="pane" inert>
               <ol class="flow">
-                <li><code>OrderSaver</code><span class="action">normalizes</span></li>
+                <li><code>OrderSaver</code><span class="action">trims address</span></li>
                 <li><code>OrderRepository</code><span>persists</span></li>
               </ol>
-              <p class="outcome"><strong>0 forwards · same normalization</strong>The caller now uses OrderSaver directly. No other class has to mirror its save method.</p>
+              <p class="outcome"><strong>0 forwards · address still trimmed</strong>The caller now uses OrderSaver directly. No other class has to mirror its save method.</p>
             </div>
           </div>
         </div>
@@ -98,17 +99,17 @@
     <section id="explore" class="setup">
       <div>
         <p class="eyebrow">Review the responsibility</p>
-        <h2>Keep the step that does real work.</h2>
-        <p>When a wrapper only forwards <code>save($order)</code>, the caller can use the repository directly.</p>
-        <p>Now let OrderSaver normalize the order. Removing it would change what gets stored. Test the value received by the repository before simplifying the path.</p>
+        <h2>What reaches the database?</h2>
+        <p>A customer pastes <code class="literal">"  12 Oak St  "</code> into checkout. Originally, every class passed the spaces straight through.</p>
+        <p>Select “Trim address” to fix the input in OrderSaver. Then select “Simplify” to remove the three classes that only passed the order along.</p>
       </div>
       <div class="file">
         <div data-comparison data-sync="saving">
           <div class="bar">
             <strong>Save order</strong>
             <div class="switch" hidden>
-              <button type="button" data-option="0" aria-pressed="true">Forward</button>
-              <button type="button" data-option="1" aria-pressed="false">Normalize</button>
+              <button type="button" data-option="0" aria-pressed="true">Original</button>
+              <button type="button" data-option="1" aria-pressed="false">Trim address</button>
               <button type="button" data-option="2" aria-pressed="false">Simplify</button>
             </div>
           </div>
@@ -118,22 +119,24 @@
 {
     $this-&gt;next-&gt;save($order);
 }</code></pre>
-              <p class="outcome"><strong>Candidate for removal</strong>Caller → OrderRepository</p>
+              <p class="outcome"><strong>Stored address</strong><code class="literal">"  12 Oak St  "</code> · Spaces preserved</p>
             </div>
             <div class="pane" inert>
               <pre><code>public function save(Order $order): void
 {
-    $this-&gt;next-&gt;save($order-&gt;normalized());
+    $clean = $order-&gt;withTrimmedAddress();
+    $this-&gt;next-&gt;save($clean);
 }</code></pre>
-              <p class="outcome"><strong>Keep the transformation</strong>Caller → OrderSaver → OrderRepository</p>
+              <p class="outcome"><strong>Stored address</strong><code>"12 Oak St"</code> · Spaces removed</p>
             </div>
             <div class="pane" inert>
               <pre><code>// At the call site
 $saver-&gt;save($order);
 
 // Inside OrderSaver::save()
-$this-&gt;next-&gt;save($order-&gt;normalized());</code></pre>
-              <p class="outcome"><strong>Check the result</strong>The repository should receive the normalized order exactly once.</p>
+$clean = $order-&gt;withTrimmedAddress();
+$this-&gt;next-&gt;save($clean);</code></pre>
+              <p class="outcome"><strong>Check the result</strong>The repository still receives “12 Oak St” exactly once.</p>
             </div>
           </div>
         </div>
@@ -146,9 +149,9 @@ $this-&gt;next-&gt;save($order-&gt;normalized());</code></pre>
         <p>A package may expose an interface to callers outside the scanned code. Check downstream usage before deleting it. A factory that chooses an implementation or validates input also earns its place.</p>
       </div>
       <ul class="checks">
-        <li><a href="rules.html#no_redundant_local_interfaces">Unused local interfaces</a> · Look for a real type consumer.</li>
-        <li><a href="rules.html#no_trivial_factories">Trivial factories</a> · Check what construction adds.</li>
-        <li><a href="rules.html#no_empty_local_interfaces">Empty interfaces</a> · Check how marker types are used.</li>
+        <li><a href="rules.html#no_redundant_local_interfaces">Unused local interfaces</a> Look for a real type consumer.</li>
+        <li><a href="rules.html#no_trivial_factories">Trivial factories</a> Check what construction adds.</li>
+        <li><a href="rules.html#no_empty_local_interfaces">Empty interfaces</a> Check how marker types are used.</li>
       </ul>
     </section>
     <section class="related" aria-label="Further reading">

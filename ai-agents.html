@@ -6,16 +6,17 @@
   <meta name="theme-color" content="#f7f4ec" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#201e1b" media="(prefers-color-scheme: dark)">
   <title>AI agents and PHP code review — Soda</title>
-  <meta name="description" content="Ask an agent to queue a notification. Follow its first draft through a real Soda check and see what still needs a test.">
+  <meta name="description" content="You asked for a queued notification. The agent added a way to send it immediately. Can the caller tell which path runs?">
   <link rel="canonical" href="https://cosmira.github.io/ai-agents.html">
   <meta property="og:title" content="AI agents and PHP code review — Soda">
-  <meta property="og:description" content="Ask an agent to queue a notification. Follow its first draft through a real Soda check and see what still needs a test.">
+  <meta property="og:description" content="You asked for a queued notification. The agent added a way to send it immediately. Can the caller tell which path runs?">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://cosmira.github.io/ai-agents.html">
   <meta property="og:image" content="https://cosmira.github.io/assets/social-card.png">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='20' fill='%23f2d66d'/%3E%3Ccircle cx='25' cy='36' r='12' fill='%23be3528'/%3E%3Ccircle cx='43' cy='20' r='7' fill='%23be3528'/%3E%3Ccircle cx='45' cy='43' r='5' fill='%23be3528'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="assets/site.css">
   <link rel="stylesheet" href="assets/guides.css">
+  <script src="assets/highlight-11.12.0.js" defer></script>
   <script src="assets/guides.js" defer></script>
   <script src="assets/navigation.js" defer></script>
 </head>
@@ -49,8 +50,8 @@
     <section class="intro" aria-labelledby="headline">
       <div>
         <p class="eyebrow">AI Agents · Soda</p>
-        <h1 id="headline">Give your agent a <em>review routine.</em></h1>
-        <p class="lead">Ask an agent to queue a notification. Follow its first draft through a real Soda check and see what still needs a test.</p>
+        <h1 id="headline">What did your <em>agent miss?</em></h1>
+        <p class="lead">You asked for a queued notification. The agent added a way to send it immediately. Can the caller tell which path runs?</p>
         <a class="button" href="#explore">Get the instructions <span aria-hidden="true">↓</span></a>
       </div>
       <div class="review">
@@ -69,16 +70,20 @@
 
 function deliver(Message $message, bool $queued): Receipt
 {
-    return $queued ? $message-&gt;enqueue() : $message-&gt;send();
+    return $queued
+        ? $message-&gt;enqueue()
+        : $message-&gt;send();
 }</code></pre>
-              <p class="outcome"><strong>Prompt · Queue a notification</strong>The agent added a flag for immediate delivery too. Now a caller has to decode deliver($message, true).</p>
+              <p class="outcome"><strong>Prompt · Queue a notification</strong>Does <code>deliver($message, true)</code> queue the notification or send it now?</p>
             </div>
             <div class="pane" inert>
-              <pre><code>vendor/bin/soda quality src/
+              <pre data-language="bash"><code><b>vendor/bin/soda</b> quality src/
 
 src/Example.php · line 5
-no_mode_parameters</code></pre>
-              <p class="outcome"><strong>1 finding · Exit 1</strong>Parameter $queued selects distinct operations at lines 5. Look for calls where true or false hides the action. Keep one setter if callers pass a state to apply.</p>
+no_mode_parameters
+
+$queued selects between send() and enqueue().</code></pre>
+              <p class="outcome"><strong>1 finding · Exit 1 · Summary</strong>The task only calls for a queue. Remove the flag and call <code>enqueue()</code> directly.</p>
             </div>
             <div class="pane" inert>
               <pre><code>&lt;?php
@@ -87,7 +92,7 @@ function notify(Message $message): Receipt
 {
     return $message-&gt;enqueue();
 }</code></pre>
-              <p class="outcome"><strong>0 findings · Exit 0</strong>The task only needs queued delivery. Test that the queue receives the message once and that nothing sends immediately.</p>
+              <p class="outcome"><strong>0 findings · Exit 0</strong>Check the behavior too. One notification should enter the queue and none should go out immediately.</p>
             </div>
           </div>
         </div>
@@ -96,66 +101,43 @@ function notify(Message $message): Receipt
     <section id="explore" class="setup">
       <div>
         <p class="eyebrow">Project instructions</p>
-        <h2>Make the review repeatable.</h2>
-        <p>Commit your <a class="more" href="rules.html#module_boundaries">project boundaries</a> in <code>soda.php</code>. Give the agent the same command CI uses. Choose the file your project uses and merge the instructions with your existing guidance.</p>
-        <p>For Codex, use AGENTS.md. For Claude Code, use CLAUDE.md. Save the Cursor rule as <code>.cursor/rules/quality.mdc</code>.</p>
+        <h2>Give the agent a checklist.</h2>
+        <p>Commit <code>soda.php</code> so the agent and CI check the same code. Add the checklist to the instructions your team already uses.</p>
+        <p>Use <code>AGENTS.md</code> for Codex or <code>CLAUDE.md</code> for Claude Code. For Cursor, save the rule as <code>.cursor/rules/quality.mdc</code>.</p>
       </div>
       <div class="file">
         <div data-comparison>
           <div class="bar">
-            <strong>Instructions</strong>
             <select aria-label="Instructions" hidden>
               <option value="0">AGENTS.md</option>
               <option value="1">CLAUDE.md</option>
               <option value="2">Cursor</option>
             </select>
+            <button type="button" data-copy="agents" hidden>Copy</button>
           </div>
           <div class="panes" aria-live="polite">
             <div class="pane">
-              <div class="file">
-                <div class="bar">
-                  <strong>AGENTS.md</strong>
-                  <button type="button" data-copy="agents" hidden>Copy</button>
-                </div>
-                <pre><code id="agents">## PHP quality
+              <pre data-language="markdown"><code id="agents">## PHP quality
 
-Read soda.php before editing. Follow existing project conventions.
-Run vendor/bin/soda quality before submitting changes.
-
-Read each finding at its source. Preserve public contracts and behavior.
-Do not relax limits, disable rules or add exclusions to pass a check.
-Report unrelated findings separately.
-
-Run the relevant behavior tests and the quality check again.
-Summarize what passed and what still needs human review.</code></pre>
-              </div>
+- Read soda.php before editing.
+- Run vendor/bin/soda quality.
+- Fix the cause. Preserve public behavior.
+- Keep thresholds and exclusions intact.
+- Report unrelated findings separately.
+- Run tests and recheck Soda.</code></pre>
             </div>
             <div class="pane" inert>
-              <div class="file">
-                <div class="bar">
-                  <strong>CLAUDE.md</strong>
-                  <button type="button" data-copy="claude" hidden>Copy</button>
-                </div>
-                <pre><code id="claude">## PHP quality
+              <pre data-language="markdown"><code id="claude">## PHP quality
 
-Read soda.php before editing. Follow existing project conventions.
-Run vendor/bin/soda quality before submitting changes.
-
-Read each finding at its source. Preserve public contracts and behavior.
-Do not relax limits, disable rules or add exclusions to pass a check.
-Report unrelated findings separately.
-
-Run the relevant behavior tests and the quality check again.
-Summarize what passed and what still needs human review.</code></pre>
-              </div>
+- Read soda.php before editing.
+- Run vendor/bin/soda quality.
+- Fix the cause. Preserve public behavior.
+- Keep thresholds and exclusions intact.
+- Report unrelated findings separately.
+- Run tests and recheck Soda.</code></pre>
             </div>
             <div class="pane" inert>
-              <div class="file">
-                <div class="bar">
-                  <strong>Cursor</strong>
-                  <button type="button" data-copy="cursor" hidden>Copy</button>
-                </div>
-                <pre><code id="cursor">---
+              <pre data-language="markdown"><code id="cursor">---
 description: PHP quality checks
 globs: "**/*.php"
 alwaysApply: false
@@ -163,16 +145,12 @@ alwaysApply: false
 
 ## PHP quality
 
-Read soda.php before editing. Follow existing project conventions.
-Run vendor/bin/soda quality before submitting changes.
-
-Read each finding at its source. Preserve public contracts and behavior.
-Do not relax limits, disable rules or add exclusions to pass a check.
-Report unrelated findings separately.
-
-Run the relevant behavior tests and the quality check again.
-Summarize what passed and what still needs human review.</code></pre>
-              </div>
+- Read soda.php before editing.
+- Run vendor/bin/soda quality.
+- Fix the cause. Preserve public behavior.
+- Keep thresholds and exclusions intact.
+- Report unrelated findings separately.
+- Run tests and recheck Soda.</code></pre>
             </div>
           </div>
         </div>
@@ -187,21 +165,26 @@ Summarize what passed and what still needs human review.</code></pre>
         <li>Test behavior</li>
         <li>Human review</li>
       </ol>
-      <p>The delivery example adds a new feature. When changing a public API, check every caller and preserve any immediate delivery path it relies on.</p>
+      <p>This example adds a new feature. For an existing API, check every caller before removing immediate delivery.</p>
     </section>
     <section class="workflow">
       <div>
         <p class="eyebrow">GitHub Actions</p>
-        <h2>Run the same policy in CI.</h2>
-        <p>Commit the workflow under <code>.github/workflows/quality.yml</code>. Choose a PHP version your project supports and install development dependencies. Keep your test suite in CI too.</p>
-        <p>A violation or a configuration error exits with 1. Inspect the output before asking an agent to edit application code.</p>
+        <h2>What stops a merge?</h2>
+        <p>Save this workflow as <code>.github/workflows/quality.yml</code>. Set the PHP version to match your project and require the Soda job before merging.</p>
+        <p>A passing check tells you the code follows the configured rules. Run a delivery test in CI to confirm what happens when someone calls <code>notify()</code>.</p>
+        <ul class="expectations">
+          <li>One message enters the queue.</li>
+          <li>No message goes out immediately.</li>
+          <li>The caller gets the queue receipt.</li>
+        </ul>
       </div>
       <div class="file">
         <div class="bar">
           <strong>quality.yml</strong>
           <button type="button" data-copy="ci" hidden>Copy</button>
         </div>
-        <pre><code id="ci">name: Code quality
+        <pre data-language="yaml"><code id="ci">name: Code quality
 
 on: [push, pull_request]
 
@@ -223,21 +206,21 @@ jobs:
       </div>
     </section>
     <section class="notes">
-      <h2>Give the agent the exact location.</h2>
-      <p>Run this from the project root. Keep the exit status and read the JSON report. Each violation includes a rule, file, line and recommendation. The path below is shortened for display.</p>
+      <h2>Point the agent to line 5.</h2>
+      <p>Run this from the project root. Exit code 1 can also mean invalid configuration. Keep the exit status and read the JSON report. Each violation includes a rule, file, line and recommendation. The path below is shortened for display.</p>
       <div class="file">
         <div class="bar">
           <strong>Shell</strong>
           <button type="button" data-copy="json-command" hidden>Copy</button>
         </div>
-        <pre><code id="json-command">mkdir -p build
-vendor/bin/soda quality --report-type=json --report-file=build/soda.json</code></pre>
+        <pre data-language="bash"><code id="json-command"><b>mkdir</b> -p build
+<b>vendor/bin/soda</b> quality --report-type=json --report-file=build/soda.json</code></pre>
       </div>
       <div class="file">
         <div class="bar">
           <strong>build/soda.json · Draft</strong>
         </div>
-        <pre><code>{
+        <pre data-language="json"><code>{
   "schema_version": 4,
   "passed": false,
   "violations": [

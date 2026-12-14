@@ -34,6 +34,12 @@ async page => {
       await page.evaluate(() => {
         navigator.clipboard.writeText = async text => { window.copied = text; };
       });
+      if (name !== 'rules') {
+        const plain = await page.locator('pre code, .vote code').evaluateAll(blocks =>
+          blocks.filter(code => !code.querySelector('[class*="hljs-"], b')).map(code => code.innerText));
+        if (plain.length) throw new Error('Unhighlighted code on ' + name + ': ' + plain.join(', '));
+      }
+      if (name === 'duplication') await page.locator('.source summary').click();
       for (const comparison of await page.locator('[data-comparison]').all()) {
         const height = (await comparison.boundingBox()).height;
         const select = comparison.locator('select');
@@ -51,12 +57,17 @@ async page => {
           }
           for (const option of await pane.locator('.vote button').all()) {
             await option.click();
-            if (!await pane.locator('.answer a').isVisible()) throw new Error('Missing explanation');
+            if (!await pane.locator('.answer a').first().isVisible()) throw new Error('Missing explanation');
           }
           if (height !== (await comparison.boundingBox()).height) {
             throw new Error('Height changed on ' + name + ' at ' + width);
           }
-          for (const button of await pane.locator('[data-copy]').all()) await checkCopy(button);
+          for (const button of await comparison.locator('[data-copy]:visible').all()) {
+            await checkCopy(button);
+            if (!await pane.evaluate(el => window.copied === el.querySelector('code').innerText)) {
+              throw new Error('Copied instructions differ from the selected file');
+            }
+          }
         }
       }
       for (const button of await page.locator('[data-copy]:visible').all()) await checkCopy(button);

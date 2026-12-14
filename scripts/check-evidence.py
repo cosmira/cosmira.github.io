@@ -40,15 +40,15 @@ def snippet(page, name):
 
 agents = (site / 'ai-agents.html').read_text()
 draft, revision = re.findall(r'<pre><code>(&lt;\?php.*?)</code>', agents, re.S)
-expected = re.search(r'<pre><code>(\{\s+"schema_version".*?)</code>', agents, re.S).group(1)
+expected = re.search(r'<pre data-language="json"><code>(\{\s+"schema_version".*?)</code>', agents, re.S).group(1)
 assert run(html.unescape(draft)) == json.loads(html.unescape(expected))
 assert run(html.unescape(revision))['passed']
 
 duplicates = (site / 'duplication.html').read_text()
 config = snippet(duplicates, 'duplicate-config')
 roster = snippet(duplicates, 'roster')
-first, second = roster.split('public function includes')
-renamed = first + 'public function includes' + second.replace('team_id', 'user_id')
+first, second = roster.split('public function hasTeam')
+renamed = first + 'public function includesUser' + second.replace('team_id', 'user_id')
 filters = snippet(duplicates, 'duplicate-filters')
 filtered = run(roster, config.replace('new DuplicateMethods()', filters))
 assert any(v['rule'] == 'duplicate_methods' for v in filtered['violations'])
