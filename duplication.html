@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f4ec" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#201e1b" media="(prefers-color-scheme: dark)">
+  <title>Duplicate PHP methods — Soda</title>
+  <meta name="description" content="Two searches use different keys. Should they share an implementation? Change the example to see which differences Soda treats as significant.">
+  <link rel="canonical" href="https://cosmira.github.io/duplication.html">
+  <meta property="og:title" content="Duplicate PHP methods — Soda">
+  <meta property="og:description" content="Two searches use different keys. Should they share an implementation? Change the example to see which differences Soda treats as significant.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://cosmira.github.io/duplication.html">
+  <meta property="og:image" content="https://cosmira.github.io/assets/social-card.png">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='20' fill='%23f2d66d'/%3E%3Ccircle cx='25' cy='36' r='12' fill='%23be3528'/%3E%3Ccircle cx='43' cy='20' r='7' fill='%23be3528'/%3E%3Ccircle cx='45' cy='43' r='5' fill='%23be3528'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/site.css">
+  <link rel="stylesheet" href="assets/guides.css">
+  <script src="assets/guides.js" defer></script>
+  <script src="assets/navigation.js" defer></script>
+</head>
+<body>
+  <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.18-3.37-1.18-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.64-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.58 9.58 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.6c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></symbol>
+  </defs></svg>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar wrap">
+    <a class="brand" href="./" aria-label="Cosmira Soda home"><span class="brand-publisher">cosmira</span><span class="brand-name">soda</span></a>
+    <nav class="nav" aria-label="Main navigation">
+      <details class="features">
+        <summary>Features</summary>
+        <div class="feature-list">
+          <a href="architecture.html">Architecture</a>
+          <a href="business-logic.html">Business Logic</a>
+          <a href="simplicity.html">Simplicity</a>
+          <a href="duplication.html" aria-current="page">Duplication</a>
+          <a href="readability.html">Readability</a>
+          <a href="ai-agents.html">AI Agents</a>
+          <a class="mobile-install" href="./#install">Install</a>
+        </div>
+      </details>
+      <a href="rules.html">Rules</a>
+      <a href="research.html">Research</a>
+      <a class="nav-start" href="./#install">Install</a>
+      <a class="github" aria-label="GitHub" href="https://github.com/cosmira/soda"><svg aria-hidden="true"><use href="#github"/></svg> GitHub</a>
+    </nav>
+  </header>
+  <main id="main" class="wrap guide">
+    <section class="intro" aria-labelledby="headline">
+      <div>
+        <p class="eyebrow">Duplication · Soda</p>
+        <h1 id="headline">Same decision.<br><em>Different names.</em></h1>
+        <p class="lead">Two searches use different keys. Should they share an implementation? Change the example to see which differences Soda treats as significant.</p>
+        <a class="button" href="#explore">Inspect both methods <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="review">
+        <div data-comparison>
+          <div class="bar">
+            <strong>Compare</strong>
+            <select aria-label="Compare" hidden>
+              <option value="0">Change field</option>
+              <option value="1">Rename variables</option>
+              <option value="2">Reformat</option>
+              <option value="3">Invert condition</option>
+              <option value="4">Raise to 93%</option>
+              <option value="5">Ignore Roster</option>
+            </select>
+          </div>
+          <div class="panes" aria-live="polite">
+            <div class="pane">
+              <div class="diff">
+                <b>Roster::contains</b>
+                <pre><code>if ($batch-&gt;where('user_id', $this-&gt;user_id)
+    -&gt;isNotEmpty()) {</code></pre>
+                <b>Roster::includes</b>
+                <pre><code>if ($group-&gt;where('<mark>team_id</mark>', $this-&gt;<mark>team_id</mark>)
+    -&gt;isNotEmpty()) {</code></pre>
+              </div>
+              <p class="outcome"><strong>92% · Match</strong>23 of 25 syntax nodes match. A field and its paired property changed. The default threshold is 90%.</p>
+            </div>
+            <div class="pane" inert>
+              <div class="diff">
+                <b>Roster::contains</b>
+                <pre><code>if ($batch-&gt;where('user_id', $this-&gt;user_id)
+    -&gt;isNotEmpty()) {</code></pre>
+                <b>Roster::includes</b>
+                <pre><code>if ($group-&gt;where('user_id', $this-&gt;user_id)
+    -&gt;isNotEmpty()) {</code></pre>
+              </div>
+              <p class="outcome"><strong>100% · Match</strong>The method, parameter and loop variable have different names. Each variable still plays the same role.</p>
+            </div>
+            <div class="pane" inert>
+              <div class="diff">
+                <b>Roster::contains</b>
+                <pre><code>if ($batch-&gt;where('user_id', $this-&gt;user_id)
+    -&gt;isNotEmpty()) {</code></pre>
+                <b>Roster::includes</b>
+                <pre><code>if ($group-&gt;where('user_id', $this-&gt;user_id)
+    -&gt;isNotEmpty())
+{</code></pre>
+              </div>
+              <p class="outcome"><strong>100% · Match</strong>Moving the opening brace onto its own line leaves the syntax tree unchanged.</p>
+            </div>
+            <div class="pane" inert>
+              <div class="diff">
+                <b>Roster::contains</b>
+                <pre><code>if ($batch-&gt;where('user_id', $this-&gt;user_id)
+    -&gt;isNotEmpty()) {</code></pre>
+                <b>Roster::includes</b>
+                <pre><code>if (<mark>!</mark> $group-&gt;where('user_id', $this-&gt;user_id)
+    -&gt;isNotEmpty()) {</code></pre>
+              </div>
+              <p class="outcome"><strong>No match</strong>Negation changes the decision. Lowering the threshold cannot override this difference.</p>
+            </div>
+            <div class="pane" inert>
+              <div class="diff">
+                <b>Roster::contains</b>
+                <pre><code>if ($batch-&gt;where('user_id', $this-&gt;user_id)
+    -&gt;isNotEmpty()) {</code></pre>
+                <b>Roster::includes</b>
+                <pre><code>if ($group-&gt;where('<mark>team_id</mark>', $this-&gt;<mark>team_id</mark>)
+    -&gt;isNotEmpty()) {</code></pre>
+              </div>
+              <p class="outcome"><strong>Below threshold</strong>The same 92% pair drops out when the required minimum rises to 93%.</p>
+            </div>
+            <div class="pane" inert>
+              <div class="diff">
+                <b>Roster::contains</b>
+                <pre><code>if ($batch-&gt;where('user_id', $this-&gt;user_id)
+    -&gt;isNotEmpty()) {</code></pre>
+                <b>Roster::includes</b>
+                <pre><code>if ($group-&gt;where('user_id', $this-&gt;user_id)
+    -&gt;isNotEmpty()) {</code></pre>
+              </div>
+              <p class="outcome"><strong>Skipped</strong>With ignore: ['Roster'], this rule skips both declarations in the class. Other rules still run.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="explore" class="setup">
+      <div>
+        <p class="eyebrow">Soda 2.3 · Recorded results</p>
+        <h2>Would both methods change together?</h2>
+        <p>These searches scan batches of collections. The preview shows the decision inside each loop. The scores come from running Soda on both complete methods.</p>
+        <p>If user and team membership always follow the same policy, one private helper can hold the loop. If the policies evolve separately, keep separate methods.</p>
+        <p>Across classes, check the state each implementation needs before introducing a trait.</p>
+      </div>
+      <div class="file">
+        <div class="bar">
+          <strong>Roster.php · Change field</strong>
+          <button type="button" data-copy="roster" hidden>Copy</button>
+        </div>
+        <pre><code id="roster">&lt;?php
+
+final class Roster
+{
+    public function __construct(
+        private int $user_id,
+        private int $team_id,
+    ) {}
+
+    public function contains(array $batches): bool
+    {
+        foreach ($batches as $batch) {
+            if ($batch
+                -&gt;where('user_id', $this-&gt;user_id)
+                -&gt;isNotEmpty()) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public function includes(array $groups): bool
+    {
+        foreach ($groups as $group) {
+            if ($group
+                -&gt;where('team_id', $this-&gt;team_id)
+                -&gt;isNotEmpty()) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+}</code></pre>
+      </div>
+    </section>
+    <section class="workflow">
+      <div>
+        <p class="eyebrow">Opt-in · DuplicateMethods</p>
+        <h2>Add it to your checks.</h2>
+        <p>Save this as <code>soda.php</code>, adjust the source path and run <code>vendor/bin/soda quality</code>. The standard bundle stays active.</p>
+        <p>Defaults require two methods, at least 15 syntax nodes per method and 90% similarity between every pair. A consistent rename costs nothing. Changing control flow prevents a match.</p>
+      </div>
+      <div class="file">
+        <div class="bar">
+          <strong>soda.php</strong>
+          <button type="button" data-copy="duplicate-config" hidden>Copy</button>
+        </div>
+        <pre><code id="duplicate-config">&lt;?php
+
+use Cosmira\Soda\Config\RuleCatalog;
+use Cosmira\Soda\Config\Soda;
+use Cosmira\Soda\Rules\Design\DuplicateMethods;
+
+return Soda::configure()
+    -&gt;withPaths([__DIR__.'/src'])
+    -&gt;with(RuleCatalog::standard())
+    -&gt;with([new DuplicateMethods()]);</code></pre>
+      </div>
+    </section>
+    <section class="notes">
+      <h2>Choose what to skip.</h2>
+      <p>Use <code>ignore</code> for a class or method. Use <code>exclude()</code> for file paths. Replace <code>new DuplicateMethods()</code> in the configuration above with this expression.</p>
+      <div class="file">
+        <div class="bar">
+          <strong>Declaration and file filters</strong>
+          <button type="button" data-copy="duplicate-filters" hidden>Copy</button>
+        </div>
+        <pre><code id="duplicate-filters">(new DuplicateMethods(
+    similarity: 90,
+    minNodes: 15,
+    minOccurrences: 2,
+    ignore: ['App\Legacy\Roster', '*::toArray'],
+))-&gt;exclude([__DIR__ . '/src/Generated/*'])</code></pre>
+      </div>
+    </section>
+    <section class="related" aria-label="Further reading">
+      <p class="eyebrow">Keep exploring</p>
+      <div class="links">
+        <a href="rules.html#duplicate_methods"><span>Opt-in</span><strong>Read the matching rules <span aria-hidden="true">↗</span></strong>See which syntax changes affect a pair.</a>
+        <a href="business-logic.html"><span>Business Logic</span><strong>One policy in three places <span aria-hidden="true">↗</span></strong>Look for repeated decisions inside different methods.</a>
+      </div>
+    </section>
+    <p class="copy-status" role="status"></p>
+  </main>
+  <footer class="footer wrap"><a class="footer-note" href="./"><span class="brand-name">soda</span> <span>A little fizz for your PHP.</span></a><nav aria-label="Footer navigation"><a href="https://github.com/cosmira/soda">GitHub</a><a href="https://github.com/cosmira/soda/blob/98a2a8fe12100d70183ce4c3bb68846eb5e2c870/docs/README.md">Docs</a><a href="https://github.com/cosmira/soda/blob/master/LICENSE" aria-label="MIT license">MIT</a></nav></footer>
+</body>
+</html>

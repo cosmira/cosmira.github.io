@@ -15,8 +15,10 @@
   <meta property="og:image" content="https://cosmira.github.io/assets/social-card.png">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='20' fill='%23f2d66d'/%3E%3Ccircle cx='25' cy='36' r='12' fill='%23be3528'/%3E%3Ccircle cx='43' cy='20' r='7' fill='%23be3528'/%3E%3Ccircle cx='45' cy='43' r='5' fill='%23be3528'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="assets/site.css">
-  <link rel="stylesheet" href="assets/architecture.css">
+  <link rel="stylesheet" href="assets/guides.css">
+  <script src="assets/guides.js" defer></script>
   <script src="assets/architecture.js" defer></script>
+  <script src="assets/navigation.js" defer></script>
 </head>
 <body>
   <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
@@ -26,8 +28,20 @@
   <header class="topbar wrap">
     <a class="brand" href="./" aria-label="Cosmira Soda home"><!-- <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span> --><span class="brand-publisher">cosmira</span><span class="brand-name">soda</span></a>
     <nav class="nav" aria-label="Main navigation">
+      <details class="features">
+        <summary>Features</summary>
+        <div class="feature-list">
+          <a href="architecture.html" aria-current="page">Architecture</a>
+          <a href="business-logic.html">Business Logic</a>
+          <a href="simplicity.html">Simplicity</a>
+          <a href="duplication.html">Duplication</a>
+          <a href="readability.html">Readability</a>
+          <a href="ai-agents.html">AI Agents</a>
+          <a class="mobile-install" href="./#install">Install</a>
+        </div>
+      </details>
       <a href="rules.html">Rules</a>
-      <a href="architecture.html" aria-current="page">Architecture</a>
+      <a href="research.html">Research</a>
       <a class="nav-start" href="./#install">Install</a>
       <a class="github" aria-label="GitHub" href="https://github.com/cosmira/soda"><svg aria-hidden="true"><use href="#github"/></svg> GitHub</a>
     </nav>

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f4ec" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#201e1b" media="(prefers-color-scheme: dark)">
+  <title>Simpler PHP call paths — Soda</title>
+  <meta name="description" content="Follow an order from checkout to storage. Which classes make a decision, and which only pass the same argument along?">
+  <link rel="canonical" href="https://cosmira.github.io/simplicity.html">
+  <meta property="og:title" content="Simpler PHP call paths — Soda">
+  <meta property="og:description" content="Follow an order from checkout to storage. Which classes make a decision, and which only pass the same argument along?">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://cosmira.github.io/simplicity.html">
+  <meta property="og:image" content="https://cosmira.github.io/assets/social-card.png">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='20' fill='%23f2d66d'/%3E%3Ccircle cx='25' cy='36' r='12' fill='%23be3528'/%3E%3Ccircle cx='43' cy='20' r='7' fill='%23be3528'/%3E%3Ccircle cx='45' cy='43' r='5' fill='%23be3528'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/site.css">
+  <link rel="stylesheet" href="assets/guides.css">
+  <script src="assets/guides.js" defer></script>
+  <script src="assets/navigation.js" defer></script>
+</head>
+<body>
+  <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.18-3.37-1.18-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.64-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.58 9.58 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.6c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></symbol>
+  </defs></svg>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar wrap">
+    <a class="brand" href="./" aria-label="Cosmira Soda home"><span class="brand-publisher">cosmira</span><span class="brand-name">soda</span></a>
+    <nav class="nav" aria-label="Main navigation">
+      <details class="features">
+        <summary>Features</summary>
+        <div class="feature-list">
+          <a href="architecture.html">Architecture</a>
+          <a href="business-logic.html">Business Logic</a>
+          <a href="simplicity.html" aria-current="page">Simplicity</a>
+          <a href="duplication.html">Duplication</a>
+          <a href="readability.html">Readability</a>
+          <a href="ai-agents.html">AI Agents</a>
+          <a class="mobile-install" href="./#install">Install</a>
+        </div>
+      </details>
+      <a href="rules.html">Rules</a>
+      <a href="research.html">Research</a>
+      <a class="nav-start" href="./#install">Install</a>
+      <a class="github" aria-label="GitHub" href="https://github.com/cosmira/soda"><svg aria-hidden="true"><use href="#github"/></svg> GitHub</a>
+    </nav>
+  </header>
+  <main id="main" class="wrap guide">
+    <section class="intro" aria-labelledby="headline">
+      <div>
+        <p class="eyebrow">Simplicity · Soda</p>
+        <h1 id="headline">How many stops<br>to <em>save an order?</em></h1>
+        <p class="lead">Follow an order from checkout to storage. Which classes make a decision, and which only pass the same argument along?</p>
+        <a class="button" href="#explore">Review the shortcut <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="review">
+        <div data-comparison data-sync="saving">
+          <div class="bar">
+            <strong>Call path</strong>
+            <div class="switch" hidden>
+              <button type="button" data-option="0" aria-pressed="true">Forward</button>
+              <button type="button" data-option="1" aria-pressed="false">Normalize</button>
+              <button type="button" data-option="2" aria-pressed="false">Simplify</button>
+            </div>
+          </div>
+          <div class="panes" aria-live="polite">
+            <div class="pane">
+              <ol class="flow">
+                <li><code>Checkout</code><span>forwards</span></li>
+                <li><code>OrderService</code><span>forwards</span></li>
+                <li><code>OrderManager</code><span>forwards</span></li>
+                <li><code>OrderSaver</code><span>forwards</span></li>
+                <li><code>OrderRepository</code><span>persists</span></li>
+              </ol>
+              <p class="outcome"><strong>4 forwards · standard limit 3</strong>Four methods pass the same order along before anyone saves it.</p>
+            </div>
+            <div class="pane" inert>
+              <ol class="flow">
+                <li><code>Checkout</code><span>forwards</span></li>
+                <li><code>OrderService</code><span>forwards</span></li>
+                <li><code>OrderManager</code><span>forwards</span></li>
+                <li><code>OrderSaver</code><span class="action">normalizes</span></li>
+                <li><code>OrderRepository</code><span>persists</span></li>
+              </ol>
+              <p class="outcome"><strong>3 forwards · keep the adapter</strong>OrderSaver now changes the data. The transparent chain stops there.</p>
+            </div>
+            <div class="pane" inert>
+              <ol class="flow">
+                <li><code>OrderSaver</code><span class="action">normalizes</span></li>
+                <li><code>OrderRepository</code><span>persists</span></li>
+              </ol>
+              <p class="outcome"><strong>0 forwards · same normalization</strong>The caller now uses OrderSaver directly. No other class has to mirror its save method.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="explore" class="setup">
+      <div>
+        <p class="eyebrow">Review the responsibility</p>
+        <h2>Keep the step that does real work.</h2>
+        <p>When a wrapper only forwards <code>save($order)</code>, the caller can use the repository directly.</p>
+        <p>Now let OrderSaver normalize the order. Removing it would change what gets stored. Test the value received by the repository before simplifying the path.</p>
+      </div>
+      <div class="file">
+        <div data-comparison data-sync="saving">
+          <div class="bar">
+            <strong>Save order</strong>
+            <div class="switch" hidden>
+              <button type="button" data-option="0" aria-pressed="true">Forward</button>
+              <button type="button" data-option="1" aria-pressed="false">Normalize</button>
+              <button type="button" data-option="2" aria-pressed="false">Simplify</button>
+            </div>
+          </div>
+          <div class="panes" aria-live="polite">
+            <div class="pane">
+              <pre><code>public function save(Order $order): void
+{
+    $this-&gt;next-&gt;save($order);
+}</code></pre>
+              <p class="outcome"><strong>Candidate for removal</strong>Caller → OrderRepository</p>
+            </div>
+            <div class="pane" inert>
+              <pre><code>public function save(Order $order): void
+{
+    $this-&gt;next-&gt;save($order-&gt;normalized());
+}</code></pre>
+              <p class="outcome"><strong>Keep the transformation</strong>Caller → OrderSaver → OrderRepository</p>
+            </div>
+            <div class="pane" inert>
+              <pre><code>// At the call site
+$saver-&gt;save($order);
+
+// Inside OrderSaver::save()
+$this-&gt;next-&gt;save($order-&gt;normalized());</code></pre>
+              <p class="outcome"><strong>Check the result</strong>The repository should receive the normalized order exactly once.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="workflow">
+      <div>
+        <p class="eyebrow">Beyond delegation</p>
+        <h2>Who relies on this contract?</h2>
+        <p>A package may expose an interface to callers outside the scanned code. Check downstream usage before deleting it. A factory that chooses an implementation or validates input also earns its place.</p>
+      </div>
+      <ul class="checks">
+        <li><a href="rules.html#no_redundant_local_interfaces">Unused local interfaces</a> · Look for a real type consumer.</li>
+        <li><a href="rules.html#no_trivial_factories">Trivial factories</a> · Check what construction adds.</li>
+        <li><a href="rules.html#no_empty_local_interfaces">Empty interfaces</a> · Check how marker types are used.</li>
+      </ul>
+    </section>
+    <section class="related" aria-label="Further reading">
+      <p class="eyebrow">Keep exploring</p>
+      <div class="links">
+        <a href="rules.html#max_delegation_depth"><span>Standard</span><strong>Trace the entire chain <span aria-hidden="true">↗</span></strong>See how Soda counts transparent calls across classes.</a>
+        <a href="rules.html#no_trivial_delegating_classes"><span>Standard</span><strong>Review a single wrapper <span aria-hidden="true">↗</span></strong>Learn which classes qualify and how to preserve external contracts.</a>
+      </div>
+    </section>
+    <p class="copy-status" role="status"></p>
+  </main>
+  <footer class="footer wrap"><a class="footer-note" href="./"><span class="brand-name">soda</span> <span>A little fizz for your PHP.</span></a><nav aria-label="Footer navigation"><a href="https://github.com/cosmira/soda">GitHub</a><a href="https://github.com/cosmira/soda/blob/98a2a8fe12100d70183ce4c3bb68846eb5e2c870/docs/README.md">Docs</a><a href="https://github.com/cosmira/soda/blob/master/LICENSE" aria-label="MIT license">MIT</a></nav></footer>
+</body>
+</html>

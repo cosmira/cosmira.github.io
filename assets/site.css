@@ -99,9 +99,56 @@ svg { display: block; width: 20px; height: 20px; flex: 0 0 auto; }
 }
 @media (forced-colors: active) { .page-heading { border-color: ButtonText; } }
 @media print { .topbar, .footer { display: none; }.page-heading { padding: 0; border: 0; background: none; } }
-@media (max-width: 600px) {
-  .nav .github { font-size: 0; gap: 0; width: 44px; padding: 0; justify-content: center; }
+/* Features remains a native disclosure when JavaScript is unavailable. */
+.features { position: relative; }
+.features summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+  list-style: none;
+  gap: 8px;
 }
-@media (max-width: 390px) {
+.features summary::-webkit-details-marker { display: none; }
+.features summary::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+.features[open] summary::after { transform: translateY(2px) rotate(225deg); }
+.features:has([aria-current]) summary, .features summary:hover { color: var(--link); }
+.feature-list {
+  position: absolute;
+  z-index: 20;
+  top: 100%;
+  left: -18px;
+  width: 228px;
+  padding: 8px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: 0 16px 36px #201d191c;
+  max-height: calc(100dvh - 100px);
+  overflow-y: auto;
+}
+.nav .feature-list a { display: flex; padding: 0 12px; border-radius: 9px; font-size: 14px; outline-offset: -3px; }
+.feature-list a:hover, .feature-list a:focus-visible { background: var(--paper); }
+.nav .feature-list .mobile-install { display: none; }
+@media (max-width: 720px) {
+  .nav .github { font-size: 0; gap: 0; width: 44px; padding: 0; justify-content: center; }
   .brand-publisher { display: none; }
+}
+@media (max-width: 520px) {
+  .nav .feature-list .mobile-install { display: flex; border-top: 1px solid var(--line); }
+  .topbar { position: relative; }
+  .features { position: static; }
+  .feature-list { left: auto; right: 0; top: calc(100% - 10px); width: 100%; }
+}
+@media (max-width: 370px) {
+  .topbar { gap: 6px; padding: 0; }
+  .nav { gap: 8px; }
+  .brand-name { font-size: 26px; }
 }

@@ -21,19 +21,3 @@ function updateConfig() {
 options.hidden = false;
 options.addEventListener('change', updateConfig);
 updateConfig();
-
-const statusMessage = document.querySelector('.copy-status');
-let clearStatus;
-document.querySelectorAll('[data-copy]').forEach(button => {
-  button.hidden = false;
-  button.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(document.getElementById(button.dataset.copy).innerText);
-      statusMessage.textContent = 'Copied to clipboard.';
-    } catch {
-      statusMessage.textContent = 'Select the text and copy it manually.';
-    }
-    clearTimeout(clearStatus);
-    clearStatus = setTimeout(() => { statusMessage.textContent = ''; }, 2500);
-  });
-});
