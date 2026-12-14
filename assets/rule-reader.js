@@ -1,6 +1,5 @@
 (() => {
   const revision = document.body.dataset.docsRevision;
-  const rawRoot = `https://raw.githubusercontent.com/cosmira/soda/${revision}/docs/rules/`;
   const githubRoot = `https://github.com/cosmira/soda/blob/${revision}/docs/rules/`;
   const element = id => document.getElementById(id);
   const cache = new Map();
@@ -250,13 +249,13 @@
     element('rule-category').textContent = metadata ? [metadata.category, metadata.set === 'standard' ? 'Standard' : 'Opt-in', ...(metadata.research ? ['Research'] : [])].join(' · ') : 'Rule details';
     element('source').href = githubRoot + id + '.md';
     document.title = `${title} — Soda`;
-    state('Loading the rule…', 'Getting the versioned documentation from GitHub.', {loading: true});
+    state('Loading the rule…', 'Opening the rule from this catalog.', {loading: true});
     const timeout = setTimeout(() => controller.abort('timeout'), 12000);
     try {
       if (!window.marked || !window.DOMPurify) throw new Error('reader');
       let markdown = cache.get(id);
       if (markdown === undefined) {
-        const response = await fetch(rawRoot + id + '.md', {signal: controller.signal, credentials: 'omit'});
+        const response = await fetch(`assets/rules/${id}.md?v=${revision}`, {signal: controller.signal, credentials: 'omit'});
         if (!response.ok) throw new Error(response.status === 404 ? 'not-found' : 'http');
         markdown = await response.text();
         if (!markdown.trim() || !/^#\s/m.test(markdown)) throw new Error('format');
@@ -270,9 +269,9 @@
       const missing = error.message === 'not-found';
       const unavailable = error.message === 'reader';
       state(missing ? 'Documentation not found.' : unavailable ? 'The reader couldn’t load.' : 'Couldn’t load this rule.',
-        missing ? 'The Markdown file isn’t available at this GitHub address. You can browse other checks or open the source on GitHub.' :
+        missing ? 'This version of Soda does not include that rule. Choose a rule from the catalog.' :
         unavailable ? 'Reload this page to load the reader files, or open the documentation on GitHub.' :
-        'The connection to GitHub may be unavailable or took too long. Try again, or open the source on GitHub.', {retry: true});
+        'Try again, or open the source on GitHub.', {retry: true});
     } finally {
       clearTimeout(timeout);
     }

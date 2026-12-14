@@ -1,0 +1,106 @@
+# no_reassigned_parameters
+
+📝 Rejects direct rebinding of by-value input parameters.
+
+💼 This rule is enabled in the ✅ `standard` config.
+
+## Why
+
+A parameter is the documented name for the caller's input. Assigning to it (`$input = normalize($input)`, `$input ??= fallback()`, or incrementing it) makes the same name refer to two different values over time, which hides the original input and invites bugs when the function is edited. The rule keeps input bindings stable: return the result directly when the transformation is the last step. Give the result its own name when another step needs it. A narrow leading normalization of the same input is accepted by default. By-reference parameters and object/array mutation (`$input->value = 1`, `$input[0] = 1`) are not rebinding and are not reported.
+
+Removing a parameter with `unset($input)` also loses the original binding. Soda reports the removal explicitly. Check for later reads. Keep an intentional release when it frees memory or breaks a reference cycle. Removing an array element with `unset($input['key'])` keeps the binding and passes this check. Inside a closure that captures `&$input`, assigning a new value changes the outer input. Calling `unset($input)` there only detaches the local name.
+
+## Examples
+
+```php
+// ❌ the parameter is rebound to a new value
+function run(string $input): string
+{
+    $input = normalize($input);
+
+    return $input;
+}
+
+// ✅ return the transformation directly
+function run(string $input): string
+{
+    return normalize($input);
+}
+```
+
+```php
+// ❌
+final class Cart
+{
+    public function total(int $amount): int
+    {
+        $amount += $this->surcharge();
+
+        return $amount;
+    }
+}
+
+// ✅
+final class Cart
+{
+    /**
+     * Include the checkout surcharge in the quoted price.
+     */
+    public function total(int $amount): int
+    {
+        return $amount + $this->surcharge();
+    }
+}
+```
+
+```php
+// ✅ Accepted: by-reference output parameter is its contract
+function fill(array &$output): void
+{
+    $output = ['ready' => true];
+}
+```
+
+## Options
+
+`NoReassignedParameters` accepts two constructor arguments:
+
+| Argument | Type | Default | Description |
+| --- | --- | --- | --- |
+| `ignoredParameters` | `list<string>` | `[]` | Parameter names (without the `$` prefix) that are allowed to be rebound. Use this for intentional entry normalization. |
+| `allowInputNormalization` | `bool` | `true` | When `true`, a leading normalization of the same input using known scalar operations is accepted. Set to `false` to report every write. |
+
+Leading `str_replace()` normalization accepts literal search and replacement lists as well as scalar options. Lists must be flat string, integer or float literals with literal keys; unpacking, references and computed values are excluded. This allowance does not apply to other builtin options or later writes to the parameter.
+
+```php
+// ✅ Normalize the original input once at entry
+function normalize(string $content): string
+{
+    $content = str_replace(["\r\n", "\r"], "\n", $content);
+
+    return $content;
+}
+```
+
+## Configuration
+
+```php
+use Cosmira\Soda\Config\Soda;
+use Cosmira\Soda\Rules\Usage\NoReassignedParameters;
+
+return Soda::configure()
+    ->withPaths(['src/'])
+    ->with([
+        new NoReassignedParameters(
+            ignoredParameters: ['path'],
+            allowInputNormalization: true,
+        ),
+    ]);
+```
+
+## Related rules
+
+- [no_temporary_return_variable](no_temporary_return_variable.md) — avoid a second name for a value that goes straight to the caller.
+
+- [no_unused_parameters](no_unused_parameters.md) — the complementary signature rule: inputs that are never read at all.
+- [useless_variable](useless_variable.md) — flags copies of other variables that add a name without adding meaning.
