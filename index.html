@@ -29,6 +29,7 @@
   <link rel="stylesheet" href="assets/site.css">
   <link rel="stylesheet" href="assets/tool-stack.css">
   <link rel="stylesheet" href="assets/agent-loop.css">
+  <script src="assets/demo.js" defer></script>
   <script src="assets/tool-stack.js" defer></script>
   <script src="assets/agent-loop.js" defer></script>
   <link rel="stylesheet" href="assets/genie.css">
@@ -68,20 +69,56 @@
           </div>
         </div>
         <div class="demo-wrap">
-          <div class="demo" data-active="before" role="group" aria-label="Interactive example: simplify a boolean ternary">
-            <div class="demo-top"><span class="demo-title"><svg aria-hidden="true"><use href="#code"/></svg> A little less complicated.</span><span class="demo-label">Interactive example</span></div>
-            <div class="demo-toolbar"><span class="filename">Product.php<span class="file-detail"> · excerpt</span></span><div class="switch" role="group" aria-label="Compare code versions" hidden><button type="button" aria-pressed="true" data-version="before">Before</button><button type="button" aria-pressed="false" data-version="after">After</button></div></div>
-            <pre class="source" aria-label="PHP code example"><code><span data-example="before"><span class="line" data-line="5"><span class="keyword">public function</span> <span class="method">isAvailable</span>(): <span class="keyword">bool</span></span><span class="line" data-line="6">{</span><span class="line" data-line="7">    <span class="keyword">return</span> $this-&gt;stock &gt; <span class="keyword">0</span></span><span class="line" data-line="8">        <span class="redundant">? true : false</span>;</span><span class="line" data-line="9">}</span></span><span data-example="after" aria-hidden="true" inert><span class="line" data-line="5"><span class="keyword">public function</span> <span class="method">isAvailable</span>(): <span class="keyword">bool</span></span><span class="line" data-line="6">{</span><span class="line" data-line="7">    <span class="keyword">return</span> $this-&gt;stock &gt; <span class="keyword">0</span>;</span><span class="line" data-line="8">}</span></span></code></pre>
+          <div class="demo" role="group" aria-labelledby="demo-title">
+            <div class="demo-top"><span class="demo-title"><svg aria-hidden="true"><use href="#code"/></svg> <span id="demo-title" class="demo-stack" aria-live="polite"><span>Card declined. Order paid?</span></span></span><button class="demo-next" type="button" hidden>Next example <span aria-hidden="true">→</span></button></div>
+            <div class="demo-toolbar"><span class="filename demo-stack"><span>checkout.php</span></span><div class="switch" role="group" aria-label="Compare code versions" hidden><button type="button" aria-pressed="true" data-version="before">Before</button><button type="button" aria-pressed="false" data-version="after">After</button></div></div>
+            <pre class="source" aria-label="PHP code example"><code class="demo-stack"><span data-example="before"><span class="line" data-line="3"><span class="keyword">try</span> {</span><span class="line" data-line="4">    $gateway-&gt;<span class="method">charge</span>($order);</span><span class="line" data-line="5">} <span class="keyword">finally</span> {</span><span class="line" data-line="6">    $lock-&gt;<span class="method">release</span>();</span><span class="line" data-line="7">    <span class="redundant">return 'Paid';</span></span><span class="line" data-line="8">}</span></span><span data-example="after" aria-hidden="true" inert><span class="line" data-line="3"><span class="keyword">try</span> {</span><span class="line" data-line="4">    $gateway-&gt;<span class="method">charge</span>($order);</span><span class="line" data-line="5">} <span class="keyword">finally</span> {</span><span class="line" data-line="6">    $lock-&gt;<span class="method">release</span>();</span><span class="line" data-line="7">}</span><span class="line" data-line="8"> </span><span class="line" data-line="9"><span class="fixed">return 'Paid';</span></span></span></code></pre>
+            <div class="demo-outcome" aria-live="polite" aria-atomic="true">
+              <code class="demo-stack"><span>charge() throws CardDeclined</span></code>
+              <div class="demo-stack"><strong data-example="before">Checkout returns ‘Paid’</strong><strong data-example="after" aria-hidden="true" inert>Checkout throws CardDeclined</strong></div>
+            </div>
             <div class="terminal">
-              <p class="command"><span class="prompt" aria-hidden="true">❯</span> vendor/bin/soda quality src/ --config=soda-demo.php</p>
-              <div id="demo-result" aria-live="polite" aria-atomic="true"><div data-example="before"><div class="result"><svg aria-hidden="true"><use href="#warning"/></svg><span>[FAIL] 1 issue</span></div><pre class="result-note">src/Product.php
-  ! Line 7
-    Unneeded boolean ternary.
-    Use (bool) (condition); …</pre></div><div data-example="after" aria-hidden="true" inert><div class="result good"><svg aria-hidden="true"><use href="#check"/></svg><span>[OK] No issues</span></div><p class="result-note">Run with the illustrated rule only.</p></div></div>
-              <div class="terminal-footer"><a href="rules.html#no_unneeded_ternary" aria-label="Read the unneeded ternary rule">no_unneeded_ternary →</a><span id="exit-status">exit 1</span></div>
+              <p class="command"><span class="prompt" aria-hidden="true">❯</span> vendor/bin/soda quality src/</p>
+              <div id="demo-result" class="demo-stack" aria-live="polite" aria-atomic="true"><div data-example="before"><div class="result"><svg aria-hidden="true"><use href="#warning"/></svg><span>[FAIL] 1 issue</span></div><p class="result-note">src/checkout.php · × Line 7<br>Return inside finally can replace a pending return or suppress an exception.</p></div><div data-example="after" aria-hidden="true" inert><div class="result good"><svg aria-hidden="true"><use href="#check"/></svg><span>[OK] No issues</span></div><p class="result-note">The lock is released on success and failure.</p></div></div>
+              <div class="terminal-footer"><span class="demo-stack"><a href="rules.html#no_return_in_finally">no_return_in_finally →</a></span><span id="exit-status">exit 1</span></div>
             </div>
           </div>
-          <p class="demo-caption">CLI output excerpt. <a href="examples/soda-demo.php" download="soda-demo.php">Download the one-rule config</a> and save it in your project root.</p>
+          <template data-title="Free plan, unlimited exports?" data-file="plan.php"
+                    data-input="$plan = 'free'" data-before="Unlimited exports" data-after="5 exports"
+                    data-rule="no_assignment_in_condition" data-location="! Line 3"
+                    data-message="Assignment inside condition is forbidden."
+                    data-fix="The comparison leaves the customer’s plan unchanged.">
+            <code><span data-example="before"><span class="line" data-line="3"><span class="keyword">if</span> ($plan <span class="redundant">=</span> 'pro') {</span><span class="line" data-line="4">    <span class="keyword">return</span> 'Unlimited exports';</span><span class="line" data-line="5">}</span><span class="line" data-line="6"> </span><span class="line" data-line="7"><span class="keyword">return</span> '5 exports';</span></span><span data-example="after" aria-hidden="true" inert><span class="line" data-line="3"><span class="keyword">if</span> ($plan <span class="fixed">===</span> 'pro') {</span><span class="line" data-line="4">    <span class="keyword">return</span> 'Unlimited exports';</span><span class="line" data-line="5">}</span><span class="line" data-line="6"> </span><span class="line" data-line="7"><span class="keyword">return</span> '5 exports';</span></span></code>
+          </template>
+          <template data-title="Preview published a draft?" data-file="post.php"
+                    data-input="$action = 'preview'" data-before="Post published" data-after="Draft previewed"
+                    data-rule="no_identical_branches" data-location="! Line 5"
+                    data-message="Identical branch expressions at lines 4, 5."
+                    data-fix="Only Publish makes the draft public.">
+            <code><span data-example="before"><span class="line" data-line="3"><span class="keyword">return match</span> ($action) {</span><span class="line" data-line="4">    'publish' =&gt; $post-&gt;<span class="method">publish</span>(),</span><span class="line" data-line="5">    'preview' =&gt; $post-&gt;<span class="redundant">publish()</span>,</span><span class="line" data-line="6">};</span></span><span data-example="after" aria-hidden="true" inert><span class="line" data-line="3"><span class="keyword">return match</span> ($action) {</span><span class="line" data-line="4">    'publish' =&gt; $post-&gt;<span class="method">publish</span>(),</span><span class="line" data-line="5">    'preview' =&gt; $post-&gt;<span class="fixed">preview()</span>,</span><span class="line" data-line="6">};</span></span></code>
+          </template>
+          <template data-title="Which email goes out now?" data-file="mail.php"
+                    data-input="Receipt and security alert" data-before="What does true mean?" data-after="Queue the receipt, send the alert"
+                    data-rule="no_mode_parameters" data-location="× Line 5"
+                    data-message="Look for calls where true or false hides the action."
+                    data-fix="Each call names the action. Delivery times stay the same.">
+            <code><span data-example="before"><span class="line" data-line="3"><span class="keyword">function</span> deliver(Mail $mail, <span class="keyword">bool</span> $later): <span class="keyword">void</span></span><span class="line" data-line="4">{</span><span class="line" data-line="5">    <span class="redundant">$later</span> ? $mail-&gt;queue() : $mail-&gt;send();</span><span class="line" data-line="6">}</span><span class="line" data-line="7"> </span><span class="line" data-line="8">deliver($receipt, <span class="redundant">true</span>);</span><span class="line" data-line="9">deliver($alert, <span class="redundant">false</span>);</span></span><span data-example="after"><span class="line" data-line="3">$receipt-&gt;<span class="fixed">queue</span>();</span><span class="line" data-line="4">$alert-&gt;<span class="fixed">send</span>();</span></span></code>
+          </template>
+          <template data-title="One rule, three copies?" data-file="member.php"
+                    data-input="Posting, replying and voting" data-before="Three places to edit" data-after="One policy on Member"
+                    data-rule="repeated_foreign_state_decision" data-location="! Line 17"
+                    data-message="The same compound question about Member is repeated in 3 consumers…"
+                    data-fix="All three callers ask the member whether they can participate.">
+            <code><span data-example="before"><span class="line" data-line="16"><span class="comment">// canPost()</span></span><span class="line" data-line="17"><span class="keyword">return</span> <span class="redundant">$user-&gt;paid &amp;&amp; ! <span class="receiver">$user-&gt;banned</span></span>;</span><span class="line" data-line="19"><span class="comment">// canReply()</span></span><span class="line" data-line="20"><span class="keyword">return</span> <span class="redundant">$user-&gt;paid &amp;&amp; ! <span class="receiver">$user-&gt;banned</span></span>;</span><span class="line" data-line="22"><span class="comment">// canVote()</span></span><span class="line" data-line="23"><span class="keyword">return</span> <span class="redundant">$user-&gt;paid &amp;&amp; ! <span class="receiver">$user-&gt;banned</span></span>;</span></span><span data-example="after"><span class="line" data-line="18"><span class="keyword">public function</span> <span class="fixed">canParticipate</span>(): <span class="keyword">bool</span></span><span class="line" data-line="19">{</span><span class="line" data-line="20">    <span class="keyword">return</span> $this-&gt;paid &amp;&amp; ! <span class="receiver">$this-&gt;banned</span>;</span><span class="line" data-line="21">}</span><span class="line" data-line="24"><span class="comment">// canPost(), canReply(), canVote()</span></span><span class="line" data-line="25"><span class="keyword">return</span> $user-&gt;<span class="fixed">canParticipate</span>();</span></span></code>
+          </template>
+          <template data-title="Checkout without nesting" data-file="cart.php"
+                    data-input="Cart with items" data-before="Checkout is nested inside else" data-after="Checkout follows the early return"
+                    data-rule="no_else_branches" data-location="! Line 5"
+                    data-message="Avoid else after an unconditional exit. Keep the remaining path unindented."
+                    data-fix="The order and receipt now follow the guard at the same level.">
+            <code><span data-example="before"><span class="line" data-line="3"><span class="keyword">if</span> ($cart-&gt;isEmpty()) {</span><span class="line" data-line="4">    <span class="keyword">return</span> 'Empty cart';</span><span class="line" data-line="5">} <span class="redundant">else</span> {</span><span class="line" data-line="6">    $order = $cart-&gt;checkout();</span><span class="line" data-line="7">    $order-&gt;sendReceipt();</span><span class="line" data-line="8"> </span><span class="line" data-line="9">    <span class="keyword">return</span> $order-&gt;number;</span><span class="line" data-line="10">}</span></span><span data-example="after"><span class="line" data-line="3"><span class="keyword">if</span> ($cart-&gt;isEmpty()) {</span><span class="line" data-line="4">    <span class="keyword">return</span> 'Empty cart';</span><span class="line" data-line="5">}</span><span class="line" data-line="6"> </span><span class="line" data-line="7"><span class="fixed">$order = $cart-&gt;checkout();</span></span><span class="line" data-line="8">$order-&gt;sendReceipt();</span><span class="line" data-line="9"> </span><span class="line" data-line="10"><span class="keyword">return</span> $order-&gt;number;</span></span></code>
+          </template>
+          <p class="demo-caption">Standard rules · PHP excerpts. <a href="examples/soda-demo.php" download="soda-demo.php">Download all six demo checks</a></p>
         </div>
       </div>
       <div class="hero-foot"><span><svg aria-hidden="true"><use href="#check"/></svg> PHP 8.2+</span><span><svg aria-hidden="true"><use href="#check"/></svg> Open source · MIT</span><span><svg aria-hidden="true"><use href="#check"/></svg> Ready for CI</span></div>
@@ -321,20 +358,6 @@
   <div class="toast" role="status" aria-live="polite" hidden></div>
   <script>
     (() => {
-      const buttons = document.querySelectorAll('[data-version]');
-      const demo = document.querySelector('.demo');
-      document.querySelector('.switch').hidden = false;
-      buttons.forEach(button => button.addEventListener('click', () => {
-        const version = button.dataset.version;
-        buttons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
-        demo.dataset.active = version;
-        demo.querySelectorAll('[data-example]').forEach(panel => {
-          const inactive = panel.dataset.example !== version;
-          panel.setAttribute('aria-hidden', String(inactive));
-          panel.inert = inactive;
-        });
-        document.querySelector('#exit-status').textContent = version === 'after' ? 'exit 0' : 'exit 1';
-      }));
       const toast = document.querySelector('.toast');
       let toastTimer;
       document.querySelectorAll('.copy').forEach(button => {
