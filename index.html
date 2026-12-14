@@ -68,20 +68,60 @@
           </div>
         </div>
         <div class="demo-wrap">
-          <div class="demo" data-active="before" role="group" aria-label="Interactive example: simplify a boolean ternary">
-            <div class="demo-top"><span class="demo-title"><svg aria-hidden="true"><use href="#code"/></svg> A little less complicated.</span><span class="demo-label">Interactive example</span></div>
-            <div class="demo-toolbar"><span class="filename">Product.php<span class="file-detail"> · excerpt</span></span><div class="switch" role="group" aria-label="Compare code versions" hidden><button type="button" aria-pressed="true" data-version="before">Before</button><button type="button" aria-pressed="false" data-version="after">After</button></div></div>
-            <pre class="source" aria-label="PHP code example"><code><span data-example="before"><span class="line" data-line="5"><span class="keyword">public function</span> <span class="method">isAvailable</span>(): <span class="keyword">bool</span></span><span class="line" data-line="6">{</span><span class="line" data-line="7">    <span class="keyword">return</span> $this-&gt;stock &gt; <span class="keyword">0</span></span><span class="line" data-line="8">        <span class="redundant">? true : false</span>;</span><span class="line" data-line="9">}</span></span><span data-example="after" aria-hidden="true" inert><span class="line" data-line="5"><span class="keyword">public function</span> <span class="method">isAvailable</span>(): <span class="keyword">bool</span></span><span class="line" data-line="6">{</span><span class="line" data-line="7">    <span class="keyword">return</span> $this-&gt;stock &gt; <span class="keyword">0</span>;</span><span class="line" data-line="8">}</span></span></code></pre>
+          <div class="demo" data-active="before" role="group" aria-labelledby="demo-title">
+            <div class="demo-top"><span class="demo-title"><svg aria-hidden="true"><use href="#code"/></svg> <span id="demo-title">Card declined. Order paid?</span></span><span class="demo-label">Interactive example</span></div>
+            <div class="demo-toolbar"><span class="filename"><span id="demo-file">checkout.php</span><span class="file-detail"> · excerpt</span></span><div class="switch" role="group" aria-label="Compare code versions" hidden><button type="button" aria-pressed="true" data-version="before">Before</button><button type="button" aria-pressed="false" data-version="after">After</button></div></div>
+            <pre class="source" aria-label="PHP code example"><code><span data-example="before"><span class="line" data-line="3"><span class="keyword">try</span> {</span><span class="line" data-line="4">    $gateway-&gt;<span class="method">charge</span>($order);</span><span class="line" data-line="5">} <span class="keyword">finally</span> {</span><span class="line" data-line="6">    $lock-&gt;<span class="method">release</span>();</span><span class="line" data-line="7">    <span class="redundant">return 'Paid';</span></span><span class="line" data-line="8">}</span></span><span data-example="after" aria-hidden="true" inert><span class="line" data-line="3"><span class="keyword">try</span> {</span><span class="line" data-line="4">    $gateway-&gt;<span class="method">charge</span>($order);</span><span class="line" data-line="5">} <span class="keyword">finally</span> {</span><span class="line" data-line="6">    $lock-&gt;<span class="method">release</span>();</span><span class="line" data-line="7">}</span><span class="line" data-line="8"> </span><span class="line" data-line="9"><span class="fixed">return 'Paid';</span></span></span></code></pre>
+            <div class="demo-outcome" aria-live="polite" aria-atomic="true">
+              <code>charge() throws CardDeclined</code>
+              <div><strong data-example="before">Checkout returns ‘Paid’</strong><strong data-example="after" aria-hidden="true" inert>Checkout throws CardDeclined</strong></div>
+            </div>
             <div class="terminal">
-              <p class="command"><span class="prompt" aria-hidden="true">❯</span> vendor/bin/soda quality src/ --config=soda-demo.php</p>
-              <div id="demo-result" aria-live="polite" aria-atomic="true"><div data-example="before"><div class="result"><svg aria-hidden="true"><use href="#warning"/></svg><span>[FAIL] 1 issue</span></div><pre class="result-note">src/Product.php
-  ! Line 7
-    Unneeded boolean ternary.
-    Use (bool) (condition); …</pre></div><div data-example="after" aria-hidden="true" inert><div class="result good"><svg aria-hidden="true"><use href="#check"/></svg><span>[OK] No issues</span></div><p class="result-note">Run with the illustrated rule only.</p></div></div>
-              <div class="terminal-footer"><a href="rules.html#no_unneeded_ternary" aria-label="Read the unneeded ternary rule">no_unneeded_ternary →</a><span id="exit-status">exit 1</span></div>
+              <p class="command"><span class="prompt" aria-hidden="true">❯</span> vendor/bin/soda quality src/</p>
+              <div id="demo-result" aria-live="polite" aria-atomic="true"><div data-example="before"><div class="result"><svg aria-hidden="true"><use href="#warning"/></svg><span>[FAIL] 1 issue</span></div><p class="result-note">src/checkout.php · × Line 7<br>Return inside finally can replace a pending return or suppress an exception.</p></div><div data-example="after" aria-hidden="true" inert><div class="result good"><svg aria-hidden="true"><use href="#check"/></svg><span>[OK] No issues</span></div><p class="result-note">The lock is released on success and failure.</p></div></div>
+              <div class="terminal-footer"><a href="rules.html#no_return_in_finally">no_return_in_finally →</a><span id="exit-status">exit 1</span></div>
             </div>
           </div>
-          <p class="demo-caption">CLI output excerpt. <a href="examples/soda-demo.php" download="soda-demo.php">Download the one-rule config</a> and save it in your project root.</p>
+          <template data-title="Unlimited exports on the free plan?" data-file="plan.php"
+                    data-input="$plan = 'free'" data-before="Unlimited exports" data-after="5 exports"
+                    data-rule="no_assignment_in_condition" data-location="! Line 3"
+                    data-message="Assignment inside condition is forbidden."
+                    data-fix="The comparison leaves the customer’s plan unchanged.">
+            <code><span data-example="before"><span class="line" data-line="3"><span class="keyword">if</span> ($plan <span class="redundant">=</span> 'pro') {</span><span class="line" data-line="4">    <span class="keyword">return</span> 'Unlimited exports';</span><span class="line" data-line="5">}</span><span class="line" data-line="6"> </span><span class="line" data-line="7"><span class="keyword">return</span> '5 exports';</span></span><span data-example="after" aria-hidden="true" inert><span class="line" data-line="3"><span class="keyword">if</span> ($plan <span class="fixed">===</span> 'pro') {</span><span class="line" data-line="4">    <span class="keyword">return</span> 'Unlimited exports';</span><span class="line" data-line="5">}</span><span class="line" data-line="6"> </span><span class="line" data-line="7"><span class="keyword">return</span> '5 exports';</span></span></code>
+          </template>
+          <template data-title="Did Preview just publish a draft?" data-file="post.php"
+                    data-input="$action = 'preview'" data-before="Post published" data-after="Draft previewed"
+                    data-rule="no_identical_branches" data-location="! Line 5"
+                    data-message="Identical branch expressions at lines 4, 5."
+                    data-fix="Only Publish makes the draft public.">
+            <code><span data-example="before"><span class="line" data-line="3"><span class="keyword">return match</span> ($action) {</span><span class="line" data-line="4">    'publish' =&gt; $post-&gt;<span class="method">publish</span>(),</span><span class="line" data-line="5">    'preview' =&gt; $post-&gt;<span class="redundant">publish()</span>,</span><span class="line" data-line="6">};</span></span><span data-example="after" aria-hidden="true" inert><span class="line" data-line="3"><span class="keyword">return match</span> ($action) {</span><span class="line" data-line="4">    'publish' =&gt; $post-&gt;<span class="method">publish</span>(),</span><span class="line" data-line="5">    'preview' =&gt; $post-&gt;<span class="fixed">preview()</span>,</span><span class="line" data-line="6">};</span></span></code>
+          </template>
+          <script>
+            (() => {
+              const demo = document.querySelector('.demo');
+              const examples = demo.parentElement.querySelectorAll('template');
+              // The checkout example is already visible and works without JavaScript.
+              const pick = Math.floor(Math.random() * (examples.length + 1));
+              if (pick === 0) return;
+
+              const example = examples[pick - 1];
+              const data = example.dataset;
+              demo.querySelector('#demo-title').textContent = data.title;
+              demo.querySelector('#demo-file').textContent = data.file;
+              demo.querySelector('.source').replaceChildren(example.content.querySelector('code'));
+              demo.querySelector('.demo-outcome code').textContent = data.input;
+              demo.querySelector('.demo-outcome [data-example="before"]').textContent = data.before;
+              demo.querySelector('.demo-outcome [data-example="after"]').textContent = data.after;
+              demo.querySelector('[data-example="before"] .result-note').replaceChildren(
+                `src/${data.file} · ${data.location}`, document.createElement('br'), data.message
+              );
+              demo.querySelector('[data-example="after"] .result-note').textContent = data.fix;
+              const link = demo.querySelector('.terminal-footer a');
+              link.href = `rules.html#${data.rule}`;
+              link.textContent = `${data.rule} →`;
+            })();
+          </script>
+          <p class="demo-caption">Included in the standard rules. <a href="examples/soda-demo.php" download="soda-demo.php">Download the three demo checks</a></p>
         </div>
       </div>
       <div class="hero-foot"><span><svg aria-hidden="true"><use href="#check"/></svg> PHP 8.2+</span><span><svg aria-hidden="true"><use href="#check"/></svg> Open source · MIT</span><span><svg aria-hidden="true"><use href="#check"/></svg> Ready for CI</span></div>
