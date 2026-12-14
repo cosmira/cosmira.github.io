@@ -16,3 +16,13 @@ cp "$soda"/docs/rules/[a-z]*.md "$soda/LICENSE" assets/rules/
 Run `python3 scripts/check-catalog.py /path/to/soda` against a clean Soda checkout at that commit with Composer dependencies installed to verify IDs, rule sets, descriptions, research labels, totals and the exact contents of every local rule file. The check uses Git and PHP.
 
 Two rule summaries have local editorial corrections in the rule index. The reader uses those summaries in both the catalog and rule details. Run `node scripts/check-reader.cjs` to check these summaries and skip-link keyboard navigation.
+
+The homepage picks a random example on load. **Next example** cycles through all six, starting each on **Before**. Without JavaScript, the checkout example remains visible.
+
+To check the layout, serve the repository root with `php -S 127.0.0.1:8726` and run these commands from the same directory in another terminal. The test compares the heights of the card and its sections across all twelve states at each viewport width.
+
+```sh
+playwright-cli open http://127.0.0.1:8726/
+playwright-cli run-code --filename=scripts/check-demo.js
+playwright-cli close
+```
