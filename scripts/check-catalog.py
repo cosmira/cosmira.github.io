@@ -20,6 +20,9 @@ assert set(index) == set(catalog), 'Catalog IDs differ from the documentation re
 assert {re.search(r'<code>(.*?)</code>', row).group(1) for row in rows} == set(index)
 assert len(rows) == len(index), 'Catalog rows and metadata differ'
 assert {rule_id for rule_id, metadata in index.items() if 'summary' in metadata} == {'no_unused_private_state', 'useless_variable'}
+docs = site / 'assets' / 'rules'
+assert {file.stem for file in docs.glob('*.md')} == set(index), 'Refresh the local rule files'
+assert (docs / 'LICENSE').read_bytes() == subprocess.check_output(['git', '-C', str(source), 'show', f'{revision}:LICENSE'])
 for row in rows:
     rule_id = re.search(r'<code>(.*?)</code>', row).group(1)
     assert f'href="#{rule_id}"' in row, rule_id
@@ -31,7 +34,9 @@ for row in rows:
     assert metadata['category'] == definition['class'].split('\\')[3], rule_id
     assert metadata['research'] == ('research' in definition['label'].lower()), rule_id
     assert ('class="research"' in row) == metadata['research'], rule_id
-    markdown = subprocess.check_output(['git', '-C', str(source), 'show', f'{revision}:docs/rules/{rule_id}.md']).decode()
+    original = subprocess.check_output(['git', '-C', str(source), 'show', f'{revision}:docs/rules/{rule_id}.md'])
+    assert (docs / f'{rule_id}.md').read_bytes() == original, f'Stale documentation for {rule_id}'
+    markdown = original.decode()
     summary = ' '.join(markdown.split('\n\n')[1].removeprefix('📝 ').splitlines())
     summary = re.sub(r'`([^`]+)`', r'\1', summary)
     summary = metadata.get('summary', summary)
