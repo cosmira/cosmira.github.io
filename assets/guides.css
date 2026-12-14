@@ -1,7 +1,6 @@
 /* Show the question and its evidence together, even without JavaScript. */
 .guide { max-width: 1140px; overflow-wrap: anywhere; }
 .guide section { padding-block: clamp(32px, 4vw, 60px); }
-.guide section + section { border-top: 1px solid var(--line); }
 .guide h1, .guide h2 { margin: 0; line-height: 1.06; letter-spacing: -.045em; text-wrap: balance; }
 .guide h1 { font-size: clamp(36px, 5vw, 68px); }
 .guide h2 { font-size: clamp(26px, 3vw, 36px); }
@@ -12,8 +11,8 @@
 .guide code { font-family: var(--mono); font-size: .92em; }
 .guide pre { margin: 0; font: 14px/1.6 var(--mono); tab-size: 4; }
 .guide pre code { word-break: normal; font-size: inherit; }
-.guide :is(div, p, table) + h2 { margin-top: 36px; }
-.pair, .workflow, .setup { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(20px, 3vw, 44px); align-items: start; }
+.guide .example .pair + h2 { margin-top: 48px; }
+.pair, .workflow, .setup { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(20px, 3vw, 44px); align-items: center; }
 div.pair:not(:first-child) { margin-top: 32px; }
 .file, .links a, .namespaces, .chart { background: var(--surface); border-radius: 18px; overflow: hidden; color: var(--ink); }
 .file p { padding-inline: 20px; font-size: 14px; }
@@ -22,10 +21,7 @@ div.pair:not(:first-child) { margin-top: 32px; }
 .guide .namespaces { margin: 0; border: 1px solid var(--line); }
 .prices .file { background: var(--terminal); color: var(--cream); }
 .prices .bar { color: var(--yellow); border-color: #ffffff33; }
-.guide .file + div:has(#report) { margin-top: 20px; }
-.guide p.result { max-width: none; }
-.result strong { color: var(--green); margin-right: 10px; }
-.guide .workflow { background: var(--surface); margin-block: 28px; border: 1px solid var(--line); }
+.guide .workflow { background: var(--surface); margin: 0 0 44px; border: 1px solid var(--line); }
 .checks { margin: 0; list-style: none; padding: 0; }
 .checks li, .ratings li, .destinations div, .chart div { display: flex; justify-content: space-between; gap: 12px; padding-block: 10px; }
 .checks li, .destinations div { border-bottom: 1px solid var(--line); }
@@ -52,6 +48,39 @@ div.pair:not(:first-child) { margin-top: 32px; }
 .guide th:first-child { text-align: left; }
 .guide td { white-space: nowrap; }
 
+.guide section:not(.cover, .workflow) + section:not(.workflow) { border-top: 1px solid var(--line); }
+.guide .workflow + section { padding-top: 0; }
+.guide :is(.setup, .pair, .workflow):not(.cover) > div:not(.file) > p:last-child { margin-bottom: 0; }
+.guide .setup fieldset { margin-block: 24px; padding-block: 20px; border-block: 1px solid var(--line); }
+.guide .setup legend { padding-right: 12px; }
+.guide .setup label:first-of-type { margin-top: 0; }
+.guide .workflow ol { padding-left: 1.25em; }
+.guide .workflow ol li + li { margin-top: 10px; }
+.guide .pair table { margin-top: 0; }
+.guide .pair table td { color: var(--muted); }
+.guide .pair table tr:last-child > * { border-bottom: 0; }
+.guide .pair table caption { margin-bottom: 8px; }
+.guide .summary { margin-top: 36px; }
+.guide :is(.example, .summary, .related, .replay) > :is(h2, p),
+.guide .calls + .lead, .guide p.caption { margin-inline: auto; text-align: center; text-wrap: balance; }
+.guide :is(.example, .summary, .related) > .eyebrow { justify-content: center; }
+.guide .summary .eyebrow { color: var(--green); }
+.guide .summary .eyebrow::before { background: currentColor; }
+.guide p.caption { max-width: 82ch; }
+.guide .replay .file { max-width: 760px; margin: 24px auto; }
+.guide :is(.summary, .replay) > p:last-child, .guide p.caption { margin-bottom: 0; }
+.guide .example .pair, .guide .comparison { align-items: stretch; }
+.example .bar strong { color: var(--green); }
+.example .file:first-child .bar strong { color: var(--link); }
+.limits { margin: 20px 0 0; }
+.limits div { display: flex; justify-content: space-between; gap: 8px; padding-block: 10px; border-bottom: 1px solid var(--line); }
+.limits dd { margin: 0; font-weight: 650; text-align: right; }
+@media (min-width: 901px) {
+  .comparison > div { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; }
+  .comparison .file { display: flex; flex-direction: column; }
+  .guide .comparison pre { margin-block: auto; }
+}
+
 .guide section:first-child:not(.cover) { padding-top: 0; }
 .guide .cover {
   --panel: var(--red);
@@ -67,7 +96,7 @@ div.pair:not(:first-child) { margin-top: 32px; }
   color: var(--title);
   align-items: center;
 }
-.guide section.cover { margin-block: 7px 44px; }
+.guide section.cover { margin-block: 7px 0; }
 .cover.ink { --panel: #302d27; }
 .cover.gold { --panel: var(--yellow); --accent: #98291f; --title: #2b2823; --body: #41371f; }
 .cover h1 { font-size: clamp(36px, 4.6vw, 64px); letter-spacing: -.055em; line-height: 1; }
@@ -95,6 +124,7 @@ div.pair:not(:first-child) { margin-top: 32px; }
   .guide :is(.pair, .setup, .workflow, .links) { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 650px) {
+  .guide .workflow { margin-bottom: 32px; padding: 18px 14px; }
   .guide .file pre { --gutter: 14px; font-size: 12px; }
   .guide .namespaces, .guide table { font-size: 13px; }
   .guide .namespaces, .guide .calls { padding: 12px; }

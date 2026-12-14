@@ -96,23 +96,23 @@ return Billing::isPaid($orderId);</code></pre>
     <section id="configure" class="setup" aria-labelledby="setup-title">
       <div>
         <p class="eyebrow">ModuleBoundaries · Opt-in</p>
-        <h2 id="setup-title">Namespaces set the boundaries.</h2>
-        <p>In <code>App\Modules\Billing\Models\Invoice</code>, the first name after <code>App\Modules</code> is the module. Move the file without changing its PHP namespace and it still belongs to Billing.</p>
-        <p><code>exports</code> shares each listed namespace and its children across modules.</p>
-        <a class="more" href="rules.html#module_boundaries">Explore the rule and its limits →</a>
-      </div>
-      <div class="configuration">
+        <h2 id="setup-title">Which types can Orders use?</h2>
+        <p>Read <code>App\Modules\Billing\Models\Invoice</code> from left to right. The first name after <code>App\Modules</code> identifies the module. Moving the file leaves it in Billing as long as its namespace stays the same.</p>
+        <p><code>exports</code> opens the listed namespaces and their children. Orders can call the Billing facade. The invoice model stays private.</p>
         <fieldset hidden>
           <legend>Optional exceptions</legend>
           <label>
             <input id="shared" type="checkbox" aria-controls="config">
-            <span><strong>Share Access, Support and Audit</strong>Other modules can use all of their types.</span>
+            <span><strong>Share Access, Support and Audit</strong><code>except</code> exposes all their types. Audit still cannot use Billing’s private models.</span>
           </label>
           <label>
             <input id="factories" type="checkbox" aria-controls="config">
             <span><strong>Skip database factories</strong><code>exclude()</code> skips matching paths for this rule only.</span>
           </label>
         </fieldset>
+        <a class="more" href="rules.html#module_boundaries">Explore the rule and its limits →</a>
+      </div>
+      <div class="configuration">
         <div class="file">
           <div class="bar"><strong>soda.php</strong><button type="button" data-copy="config" hidden>Copy config</button></div>
           <pre><code id="config">
@@ -129,7 +129,9 @@ return Soda::configure()
         <span data-factory hidden>(</span>new Architecture\ModuleBoundaries(
             namespace: 'App\\Modules',
             exports: [
-                'Events', 'Facades', 'Attributes',
+                'Events',
+                'Facades',
+                'Attributes',
             ],</span>
 <span data-shared hidden>            except: ['Access', 'Support', 'Audit'],</span>
 <span class="closing">        )<span data-factory hidden>)->exclude([
@@ -144,8 +146,8 @@ return Soda::configure()
     <section class="workflow" aria-labelledby="workflow-title">
       <div>
         <p class="eyebrow">From prompt to pull request</p>
-        <h2 id="workflow-title">Give your agent a way to check its work.</h2>
-        <p>Tell the agent where to find the public API. Then run the same check in CI so a missed instruction shows up before merge.</p>
+        <h2 id="workflow-title">Give your agent the same boundaries.</h2>
+        <p>Ask the agent to check payment through Billing. Test both a paid order and an unpaid one.</p>
         <ol>
           <li><a href="./#install">Install Soda</a> and commit your <code>soda.php</code>.</li>
           <li>Add the project instructions to <code>AGENTS.md</code>.</li>
@@ -165,8 +167,8 @@ If none exists, explain the missing operation and propose a small public API. Ke
     </section>
     <section class="related" aria-labelledby="related-title">
       <p class="eyebrow">Beyond module boundaries</p>
-      <h2 id="related-title">What else can cross the line?</h2>
-      <p>ModuleBoundaries checks direct PHP type references such as declarations, static calls and object creation. It ignores unused imports. It cannot resolve dynamic class names or container strings. Test that the public API returns the right result for paid and unpaid orders.</p>
+      <h2 id="related-title">Which references can Soda see?</h2>
+      <p>Soda checks declarations, static calls and object creation. Unused imports, dynamic class names and container strings are outside this check.</p>
       <div class="links">
         <a href="rules.html#forbidden_dependencies"><span>Opt-in</span><strong>Keep HTTP out of the domain <span aria-hidden="true">↗</span></strong>Forbid dependencies in one direction, even when the target type is public.</a>
         <a href="rules.html#no_dependency_cycles"><span>Standard</span><strong>Catch circular dependencies <span aria-hidden="true">↗</span></strong>Spot a cycle when Orders calls Billing and Billing calls back into Orders, even through exported APIs.</a>

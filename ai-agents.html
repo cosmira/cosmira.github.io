@@ -75,10 +75,10 @@
 - Run Soda again before review.</code></pre>
       </div>
     </section>
-    <section>
+    <section class="example">
       <p class="eyebrow">Example task</p>
       <h2>Queue the welcome email for a worker.</h2>
-      <p>The agent adds a switch for immediate delivery. Soda flags the extra choice on line 7. This new feature only needs the queue.</p>
+      <p>The agent adds a choice between sending now and queuing. Soda flags the switch on line 7. The task only calls for queuing.</p>
       <div class="pair">
         <div class="file">
           <div class="bar"><strong>Draft · no_mode_parameters</strong></div>
@@ -105,7 +105,7 @@ function notify(
         </div>
       </div>
       <h2>Did the email actually wait?</h2>
-      <p>Both lines below pass Soda inside the revised function. A test counts how many messages were queued and how many went out immediately.</p>
+      <p>Either line passes Soda in the revised function. A test checks that exactly one message entered the queue and none went out immediately.</p>
       <div class="pair">
         <div class="file">
           <div class="bar"><strong>× Test failed · 0 queued, 1 sent</strong></div>
@@ -119,7 +119,7 @@ function notify(
     </section>
     <section class="pair">
       <div>
-        <h2>Scope Cursor instructions to PHP.</h2>
+        <h2>Apply the checklist to PHP in Cursor.</h2>
         <p>Save the checklist in <code>.cursor/rules/quality.mdc</code> with this header above it.</p>
       </div>
       <div class="file">
@@ -139,11 +139,8 @@ alwaysApply: false
         <p class="eyebrow">GitHub Actions</p>
         <h2>Check every pull request.</h2>
         <p>Save this workflow as <code>.github/workflows/quality.yml</code> and choose the PHP version your project uses.</p>
-        <p>Require the Soda job and your test suite before merging. They answer different questions.</p>
-        <ul class="expectations">
-          <li><strong>Soda</strong> · Does the change follow the configured rules?</li>
-          <li><strong>Tests</strong> · Did the message enter the queue exactly once?</li>
-        </ul>
+        <p>This job installs dependencies and runs Soda. Require your test suite as a separate check before merging.</p>
+        <p>For the welcome email, Soda can catch the extra switch. Only the delivery test catches a call to <code>send()</code> that bypasses the queue.</p>
       </div>
       <div class="file">
         <div class="bar">
@@ -175,18 +172,22 @@ jobs:
       - run: vendor/bin/soda --no-ansi</code></pre>
       </div>
     </section>
-    <section class="notes">
-      <h2>Give the agent the exact line.</h2>
-      <p>Run this from the project root. The JSON report points to the flag on line 7 of the draft. Keep the exit status in CI, since an invalid configuration can also return 1.</p>
-      <div class="file">
-        <div class="bar">
-          <strong>Shell</strong>
-          <button type="button" data-copy="json-command" hidden>Copy command</button>
-        </div>
-        <pre data-language="bash"><code id="json-command"><b>mkdir</b> -p build
+    <section class="pair">
+      <div>
+        <p class="eyebrow">JSON report</p>
+        <h2>Point the agent to line 7.</h2>
+        <p>Run this command from the project root. In the draft, <code>no_mode_parameters</code> points to the line where <code>$queued</code> selects an action.</p>
+        <div class="file">
+          <div class="bar">
+            <strong>Shell</strong>
+            <button type="button" data-copy="json-command" hidden>Copy command</button>
+          </div>
+          <pre data-language="bash"><code id="json-command"><b>mkdir</b> -p build
 <b>vendor/bin/soda</b> quality src/ \
     --report-type=json \
     --report-file=build/soda.json</code></pre>
+        </div>
+        <p>Keep the exit status in CI. An invalid configuration can also return 1, so check that the run produced a fresh report.</p>
       </div>
       <div>
         <div class="file">

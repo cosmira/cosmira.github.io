@@ -92,14 +92,22 @@
 }</code></pre>
         </div>
       </div>
-      <p class="result" id="explore"><strong>100% match</strong> If both documents should always display prices the same way, move the formatting into one private method. If receipts need different wording, keep them separate.</p>
+      <div class="summary" id="explore">
+        <p class="eyebrow">100% match</p>
+        <h2>Should both prices change together?</h2>
+        <p>If invoices and receipts always use the same wording, give both methods one private formatter. If the receipt must still say “Free”, keep the two formats separate.</p>
+      </div>
     </section>
     <section class="workflow">
       <div>
         <p class="eyebrow">Opt-in · DuplicateMethods</p>
-        <h2>Add it to your checks.</h2>
-        <p>Save this as <code>soda.php</code>, adjust the source path and run <code>vendor/bin/soda quality</code>. The standard bundle stays active.</p>
-        <p>Defaults require two methods, at least 15 syntax nodes per method and 90% similarity between every pair. A consistent rename costs nothing. Other edits can lower the score. For example, <a href="https://github.com/cosmira/soda/blob/v2.3.0/docs/rules/duplicate_methods.md#examples">changing both a field key and a property</a> scores 92% in a collection search. Changing control flow prevents a match.</p>
+        <h2>Find copies in your project.</h2>
+        <p>Save this as <code>soda.php</code>, set the source path and run <code>vendor/bin/soda quality</code>. The standard checks stay enabled.</p>
+        <dl class="limits">
+          <div><dt>Methods per group</dt><dd>2 or more</dd></div>
+          <div><dt>Syntax nodes per method</dt><dd>15 or more</dd></div>
+          <div><dt>Similarity of every pair</dt><dd>At least 90%</dd></div>
+        </dl>
       </div>
       <div class="file">
         <div class="bar">
@@ -118,12 +126,15 @@ return Soda::configure()
     -&gt;with([new DuplicateMethods()]);</code></pre>
       </div>
     </section>
-    <section class="notes">
-      <h2>Choose what to skip.</h2>
-      <p>Use <code>ignore</code> for a class or method. Use <code>exclude()</code> for file paths. Replace <code>new DuplicateMethods()</code> in the configuration above with this expression.</p>
+    <section class="pair">
+      <div>
+        <h2>Which copies can you skip?</h2>
+        <p>Replace <code>new DuplicateMethods()</code> with this expression. Here <code>ignore</code> skips the legacy Roster class and every <code>toArray()</code> method. <code>exclude()</code> skips generated files.</p>
+        <p>Renaming a variable consistently preserves the score. Changing a field and its key scores <a href="https://github.com/cosmira/soda/blob/v2.3.0/docs/rules/duplicate_methods.md#examples">92% in this collection search</a>. Reversing the zero check in the invoice example breaks the match.</p>
+      </div>
       <div class="file">
         <div class="bar">
-          <strong>Declaration and file filters</strong>
+          <strong>Class and path filters</strong>
           <button type="button" data-copy="duplicate-filters" hidden>Copy</button>
         </div>
         <pre><code id="duplicate-filters">(new DuplicateMethods(
