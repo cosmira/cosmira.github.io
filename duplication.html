@@ -6,16 +6,17 @@
   <meta name="theme-color" content="#f7f4ec" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#201e1b" media="(prefers-color-scheme: dark)">
   <title>Duplicate PHP methods — Soda</title>
-  <meta name="description" content="Two searches use different keys. Should they share an implementation? Change the example to see which differences Soda treats as significant.">
+  <meta name="description" content="You need to ignore inactive members. One method looks for a user, another for a team. Will you remember to update both?">
   <link rel="canonical" href="https://cosmira.github.io/duplication.html">
   <meta property="og:title" content="Duplicate PHP methods — Soda">
-  <meta property="og:description" content="Two searches use different keys. Should they share an implementation? Change the example to see which differences Soda treats as significant.">
+  <meta property="og:description" content="You need to ignore inactive members. One method looks for a user, another for a team. Will you remember to update both?">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://cosmira.github.io/duplication.html">
   <meta property="og:image" content="https://cosmira.github.io/assets/social-card.png">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='20' fill='%23f2d66d'/%3E%3Ccircle cx='25' cy='36' r='12' fill='%23be3528'/%3E%3Ccircle cx='43' cy='20' r='7' fill='%23be3528'/%3E%3Ccircle cx='45' cy='43' r='5' fill='%23be3528'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="assets/site.css">
   <link rel="stylesheet" href="assets/guides.css">
+  <script src="assets/highlight-11.12.0.js" defer></script>
   <script src="assets/guides.js" defer></script>
   <script src="assets/navigation.js" defer></script>
 </head>
@@ -49,9 +50,9 @@
     <section class="intro" aria-labelledby="headline">
       <div>
         <p class="eyebrow">Duplication · Soda</p>
-        <h1 id="headline">Same decision.<br><em>Different names.</em></h1>
-        <p class="lead">Two searches use different keys. Should they share an implementation? Change the example to see which differences Soda treats as significant.</p>
-        <a class="button" href="#explore">Inspect both methods <span aria-hidden="true">↓</span></a>
+        <h1 id="headline">Two searches. <em>One shared loop?</em></h1>
+        <p class="lead">You need to ignore inactive members. One method looks for a user, another for a team. Will you remember to update both?</p>
+        <a class="button" href="#explore">See a shared solution <span aria-hidden="true">↓</span></a>
       </div>
       <div class="review">
         <div data-comparison>
@@ -69,21 +70,21 @@
           <div class="panes" aria-live="polite">
             <div class="pane">
               <div class="diff">
-                <b>Roster::contains</b>
+                <b>Roster::hasUser</b>
                 <pre><code>if ($batch-&gt;where('user_id', $this-&gt;user_id)
     -&gt;isNotEmpty()) {</code></pre>
-                <b>Roster::includes</b>
+                <b>Roster::hasTeam</b>
                 <pre><code>if ($group-&gt;where('<mark>team_id</mark>', $this-&gt;<mark>team_id</mark>)
     -&gt;isNotEmpty()) {</code></pre>
               </div>
-              <p class="outcome"><strong>92% · Match</strong>23 of 25 syntax nodes match. A field and its paired property changed. The default threshold is 90%.</p>
+              <p class="outcome"><strong>92% · Match</strong>Only the key and its property differ. That leaves 23 of 25 syntax nodes alike, above the 90% threshold.</p>
             </div>
             <div class="pane" inert>
               <div class="diff">
-                <b>Roster::contains</b>
+                <b>Roster::hasUser</b>
                 <pre><code>if ($batch-&gt;where('user_id', $this-&gt;user_id)
     -&gt;isNotEmpty()) {</code></pre>
-                <b>Roster::includes</b>
+                <b>Roster::includesUser</b>
                 <pre><code>if ($group-&gt;where('user_id', $this-&gt;user_id)
     -&gt;isNotEmpty()) {</code></pre>
               </div>
@@ -91,10 +92,10 @@
             </div>
             <div class="pane" inert>
               <div class="diff">
-                <b>Roster::contains</b>
+                <b>Roster::hasUser</b>
                 <pre><code>if ($batch-&gt;where('user_id', $this-&gt;user_id)
     -&gt;isNotEmpty()) {</code></pre>
-                <b>Roster::includes</b>
+                <b>Roster::includesUser</b>
                 <pre><code>if ($group-&gt;where('user_id', $this-&gt;user_id)
     -&gt;isNotEmpty())
 {</code></pre>
@@ -103,21 +104,21 @@
             </div>
             <div class="pane" inert>
               <div class="diff">
-                <b>Roster::contains</b>
+                <b>Roster::hasUser</b>
                 <pre><code>if ($batch-&gt;where('user_id', $this-&gt;user_id)
     -&gt;isNotEmpty()) {</code></pre>
-                <b>Roster::includes</b>
+                <b>Roster::hasBatchWithoutUser</b>
                 <pre><code>if (<mark>!</mark> $group-&gt;where('user_id', $this-&gt;user_id)
     -&gt;isNotEmpty()) {</code></pre>
               </div>
-              <p class="outcome"><strong>No match</strong>Negation changes the decision. Lowering the threshold cannot override this difference.</p>
+              <p class="outcome"><strong>No match</strong>The second method now succeeds on a batch with no matching user. The added ! changes the decision.</p>
             </div>
             <div class="pane" inert>
               <div class="diff">
-                <b>Roster::contains</b>
+                <b>Roster::hasUser</b>
                 <pre><code>if ($batch-&gt;where('user_id', $this-&gt;user_id)
     -&gt;isNotEmpty()) {</code></pre>
-                <b>Roster::includes</b>
+                <b>Roster::hasTeam</b>
                 <pre><code>if ($group-&gt;where('<mark>team_id</mark>', $this-&gt;<mark>team_id</mark>)
     -&gt;isNotEmpty()) {</code></pre>
               </div>
@@ -125,14 +126,14 @@
             </div>
             <div class="pane" inert>
               <div class="diff">
-                <b>Roster::contains</b>
+                <b>Roster::hasUser</b>
                 <pre><code>if ($batch-&gt;where('user_id', $this-&gt;user_id)
     -&gt;isNotEmpty()) {</code></pre>
-                <b>Roster::includes</b>
+                <b>Roster::includesUser</b>
                 <pre><code>if ($group-&gt;where('user_id', $this-&gt;user_id)
     -&gt;isNotEmpty()) {</code></pre>
               </div>
-              <p class="outcome"><strong>Skipped</strong>With ignore: ['Roster'], this rule skips both declarations in the class. Other rules still run.</p>
+              <p class="outcome"><strong>Skipped</strong>With <code>ignore: ['Roster']</code>, Soda skips this class for the duplicate check. Other rules still run.</p>
             </div>
           </div>
         </div>
@@ -141,11 +142,32 @@
     <section id="explore" class="setup">
       <div>
         <p class="eyebrow">Soda 2.3 · Recorded results</p>
-        <h2>Would both methods change together?</h2>
-        <p>These searches scan batches of collections. The preview shows the decision inside each loop. The scores come from running Soda on both complete methods.</p>
-        <p>If user and team membership always follow the same policy, one private helper can hold the loop. If the policies evolve separately, keep separate methods.</p>
-        <p>Across classes, check the state each implementation needs before introducing a trait.</p>
+        <h2>Count only active members.</h2>
+        <p>If both searches use the same definition of active, move the loop into one private method. Pass in <code>user_id</code> or <code>team_id</code> and the ID to find.</p>
+        <p>If teams get a grace period and users lose access immediately, keep those decisions separate.</p>
+        <p>Soda compares the complete methods. The example above shows just the decision inside the loop.</p>
       </div>
+      <div class="file">
+        <div class="bar"><strong>One shared policy · active memberships</strong></div>
+        <pre><code>private function hasActiveMember(
+    array $batches,
+    string $key,
+    int $id,
+): bool {
+    foreach ($batches as $batch) {
+        if ($batch-&gt;where($key, $id)
+            <mark>-&gt;where('active', true)</mark>
+            -&gt;isNotEmpty()) {
+            return true;
+        }
+    }
+
+    return false;
+}</code></pre>
+      </div>
+    </section>
+    <details class="source">
+      <summary>View both original methods in Roster.php</summary>
       <div class="file">
         <div class="bar">
           <strong>Roster.php · Change field</strong>
@@ -160,7 +182,7 @@ final class Roster
         private int $team_id,
     ) {}
 
-    public function contains(array $batches): bool
+    public function hasUser(array $batches): bool
     {
         foreach ($batches as $batch) {
             if ($batch
@@ -173,7 +195,7 @@ final class Roster
         return false;
     }
 
-    public function includes(array $groups): bool
+    public function hasTeam(array $groups): bool
     {
         foreach ($groups as $group) {
             if ($group
@@ -187,7 +209,7 @@ final class Roster
     }
 }</code></pre>
       </div>
-    </section>
+    </details>
     <section class="workflow">
       <div>
         <p class="eyebrow">Opt-in · DuplicateMethods</p>

@@ -24,7 +24,10 @@ document.querySelectorAll('[data-comparison]').forEach(comparison => {
       ? document.querySelectorAll('[data-sync="' + comparison.dataset.sync + '"]')
       : [comparison];
     group.forEach(example => {
-      example.querySelectorAll('.pane').forEach((pane, i) => { pane.inert = i !== index; });
+      const panes = example.querySelectorAll('.pane');
+      panes.forEach((pane, i) => { pane.inert = i !== index; });
+      const copy = example.querySelector('.bar [data-copy]');
+      if (copy) copy.dataset.copy = panes[index].querySelector('code').id;
       example.querySelectorAll('[data-option]').forEach((button, i) => {
         button.setAttribute('aria-pressed', String(i === index));
       });
@@ -53,3 +56,21 @@ document.querySelectorAll('.vote').forEach(vote => {
     });
   });
 });
+
+// Highlight only the text so the comparison marks and live config controls stay in place.
+if (window.hljs) {
+  document.querySelectorAll('pre code, .vote code, .calls code, .decision code').forEach(code => {
+    const language = code.parentElement.dataset.language || 'php';
+    const walker = document.createTreeWalker(code, NodeFilter.SHOW_TEXT);
+    const parts = [];
+    while (walker.nextNode()) {
+      if (walker.currentNode.textContent.trim()) parts.push(walker.currentNode);
+    }
+    for (const part of parts) {
+      if (part.parentElement.matches('.diff mark, .examples mark')) continue;
+      const span = document.createElement('span');
+      span.innerHTML = hljs.highlight(part.textContent, {language, ignoreIllegals: true}).value;
+      part.replaceWith(span);
+    }
+  });
+}

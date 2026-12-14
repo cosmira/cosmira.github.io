@@ -16,6 +16,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='20' fill='%23f2d66d'/%3E%3Ccircle cx='25' cy='36' r='12' fill='%23be3528'/%3E%3Ccircle cx='43' cy='20' r='7' fill='%23be3528'/%3E%3Ccircle cx='45' cy='43' r='5' fill='%23be3528'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="assets/site.css">
   <link rel="stylesheet" href="assets/guides.css">
+  <script src="assets/highlight-11.12.0.js" defer></script>
   <script src="assets/guides.js" defer></script>
   <script src="assets/architecture.js" defer></script>
   <script src="assets/navigation.js" defer></script>
@@ -26,7 +27,7 @@
   </defs></svg>
   <a class="skip" href="#main">Skip to content</a>
   <header class="topbar wrap">
-    <a class="brand" href="./" aria-label="Cosmira Soda home"><!-- <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span> --><span class="brand-publisher">cosmira</span><span class="brand-name">soda</span></a>
+    <a class="brand" href="./" aria-label="Cosmira Soda home"><!-- <span class="brand-mark" aria-hidden="true"></span> --><span class="brand-publisher">cosmira</span><span class="brand-name">soda</span></a>
     <nav class="nav" aria-label="Main navigation">
       <details class="features">
         <summary>Features</summary>
@@ -51,7 +52,7 @@
       <div>
         <p class="eyebrow">Architecture · PHP</p>
         <h1 id="headline">AI writes code.<br>You set the <em>boundaries.</em></h1>
-        <p class="lead">Ask an agent to check whether an order is paid. It might reach for Billing’s private Invoice model. Soda flags the dependency before it spreads to another module.</p>
+        <p class="lead">An agent checks payment by reading invoices directly. What breaks if Billing changes how it stores payments?</p>
         <a class="button" href="#configure">Set up module boundaries <span aria-hidden="true">↓</span></a>
       </div>
       <div class="review" data-version="draft" role="group" aria-labelledby="review-title">
@@ -81,7 +82,7 @@
 return Invoice::where('order_id', $orderId)
     ->whereNotNull('paid_at')
     ->exists();</code></pre>
-            <p class="verdict"><strong>× Private dependency</strong>Orders now needs to know how Billing stores payments.</p>
+            <p class="verdict"><strong>× Private dependency</strong>Orders reads the <code>paid_at</code> column. Renaming it would break this query.</p>
           </div>
           <div data-panel="revision" inert>
             <pre><code>use App\Modules\Billing\<mark>Facades\Billing</mark>;
@@ -96,8 +97,8 @@ return Billing::isPaid($orderId);</code></pre>
     <section id="configure" class="setup" aria-labelledby="setup-title">
       <div>
         <p class="eyebrow">ModuleBoundaries · Opt-in</p>
-        <h2 id="setup-title">Your namespaces define your architecture.</h2>
-        <p>Soda reads the PHP namespace. The first segment after <code>App\Modules</code> names the module. Moving a file alone leaves its module unchanged.</p>
+        <h2 id="setup-title">Namespaces set the boundaries.</h2>
+        <p>In <code>App\Modules\Billing\Models\Invoice</code>, the first name after <code>App\Modules</code> is the module. Move the file without changing its PHP namespace and it still belongs to Billing.</p>
         <figure class="namespaces">
           <figcaption>What can Orders use from Billing?</figcaption>
           <code>App\Modules</code>
@@ -117,23 +118,24 @@ return Billing::isPaid($orderId);</code></pre>
             </li>
           </ul>
         </figure>
-        <p><code>exports</code> opens the same namespaces and their descendants in every module, including new ones.</p>
+        <p><code>exports</code> shares each listed namespace and its children across modules.</p>
+        <a class="more" href="rules.html#module_boundaries">Explore the rule and its limits →</a>
+      </div>
+      <div class="configuration">
         <fieldset hidden>
           <legend>Optional exceptions</legend>
           <label>
             <input id="shared" type="checkbox" aria-controls="config">
-            <span><strong>Share Access, Support and Audit</strong>Allow all modules to use any type in these three.</span>
+            <span><strong>Share Access, Support and Audit</strong>Other modules can use all of their types.</span>
           </label>
           <label>
             <input id="factories" type="checkbox" aria-controls="config">
-            <span><strong>Skip database factories</strong><code>exclude()</code> skips this rule for matching file paths. Other checks still run.</span>
+            <span><strong>Skip database factories</strong><code>exclude()</code> skips matching paths for this rule only.</span>
           </label>
         </fieldset>
-        <a class="more" href="rules.html#module_boundaries">Explore the rule and its limits →</a>
-      </div>
-      <div class="file">
-        <div class="bar"><strong>soda.php</strong><button type="button" data-copy="config" hidden>Copy config</button></div>
-        <pre><code id="config">
+        <div class="file">
+          <div class="bar"><strong>soda.php</strong><button type="button" data-copy="config" hidden>Copy config</button></div>
+          <pre><code id="config">
 <span>&lt;?php
 
 use Cosmira\Soda\Config\RuleCatalog;
@@ -145,17 +147,18 @@ return Soda::configure()
     ->with(RuleCatalog::standard())
     ->with([
         <span data-factory hidden>(</span>new Architecture\ModuleBoundaries(
-            namespace: <i>'App\\Modules'</i>,
+            namespace: 'App\\Modules',
             exports: [
-                <i>'Events'</i>, <i>'Facades'</i>, <i>'Attributes'</i>,
+                'Events', 'Facades', 'Attributes',
             ],</span>
-<span data-shared hidden>            except: [<i>'Access'</i>, <i>'Support'</i>, <i>'Audit'</i>],</span>
+<span data-shared hidden>            except: ['Access', 'Support', 'Audit'],</span>
 <span class="closing">        )<span data-factory hidden>)->exclude([
-            __DIR__ . <i>'/app/Modules/*/Database/Factories/*'</i>,
+            __DIR__ . '/app/Modules/*/Database/Factories/*',
         ])</span>,</span>
 <span>    ]);</span>
 </code></pre>
-        <p>Save this file in the project root. If you already have a <code>soda.php</code>, add the rule to your existing checks.</p>
+          <p>Save this file in the project root. If you already have a <code>soda.php</code>, add the rule to your existing checks.</p>
+        </div>
       </div>
     </section>
 
@@ -172,7 +175,7 @@ return Soda::configure()
       </div>
       <div class="file">
         <div class="bar"><strong>AGENTS.md</strong><button type="button" data-copy="instructions" hidden>Copy instructions</button></div>
-        <pre><code id="instructions">## Module boundaries
+        <pre data-language="markdown"><code id="instructions">## Module boundaries
 
 Use the APIs exported in soda.php when calling another module. Keep queries and business rules inside the module that owns the data.
 

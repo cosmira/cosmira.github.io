@@ -6,16 +6,17 @@
   <meta name="theme-color" content="#f7f4ec" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#201e1b" media="(prefers-color-scheme: dark)">
   <title>Soda research and evidence — Soda</title>
-  <meta name="description" content="Three AI reviewers compared advice from two Soda releases without seeing version labels. Explore the results, the disagreements and the cases where advice fell short.">
+  <meta name="description" content="Three AI reviewers compared 76 pairs of messages with the version labels hidden. How often did the message give them a useful next step?">
   <link rel="canonical" href="https://cosmira.github.io/research.html">
   <meta property="og:title" content="Soda research and evidence — Soda">
-  <meta property="og:description" content="Three AI reviewers compared advice from two Soda releases without seeing version labels. Explore the results, the disagreements and the cases where advice fell short.">
+  <meta property="og:description" content="Three AI reviewers compared 76 pairs of messages with the version labels hidden. How often did the message give them a useful next step?">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://cosmira.github.io/research.html">
   <meta property="og:image" content="https://cosmira.github.io/assets/social-card.png">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='20' fill='%23f2d66d'/%3E%3Ccircle cx='25' cy='36' r='12' fill='%23be3528'/%3E%3Ccircle cx='43' cy='20' r='7' fill='%23be3528'/%3E%3Ccircle cx='45' cy='43' r='5' fill='%23be3528'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="assets/site.css">
   <link rel="stylesheet" href="assets/guides.css">
+  <script src="assets/highlight-11.12.0.js" defer></script>
   <script src="assets/guides.js" defer></script>
   <script src="assets/navigation.js" defer></script>
 </head>
@@ -49,8 +50,8 @@
     <section class="intro" aria-labelledby="headline">
       <div>
         <p class="eyebrow">Research · Soda</p>
-        <h1 id="headline">Did the advice<br><em>get better?</em></h1>
-        <p class="lead">Three AI reviewers compared advice from two Soda releases without seeing version labels. Explore the results, the disagreements and the cases where advice fell short.</p>
+        <h1 id="headline">Did the advice <em>get better?</em></h1>
+        <p class="lead">Three AI reviewers compared 76 pairs of messages with the version labels hidden. How often did the message give them a useful next step?</p>
         <a class="button" href="#explore">See how we measured <span aria-hidden="true">↓</span></a>
       </div>
       <div class="review">
@@ -140,9 +141,9 @@
     <section id="explore" class="setup">
       <div>
         <p class="eyebrow">Blind review · Symfony</p>
-        <h2>What did the reviewers see?</h2>
-        <p>We held out 46 Symfony packages with 3,018 PHP files until the final comparison. Three independent sessions of the same AI model saw source locations, surrounding code on request and randomized message pairs.</p>
-        <p>A useful message gave a concrete next step. At least two votes determined each result. All reviewers called six identical control pairs ties. Those controls are excluded from the chart.</p>
+        <h2>How the vote worked.</h2>
+        <p>We reserved 46 Symfony packages (3,018 PHP files) for this comparison. Three independent sessions of the same AI model saw the code and randomized pairs.</p>
+        <p>Two votes made a majority. All reviewers recognized six identical control pairs as ties. The chart excludes those controls.</p>
         <p>Across 228 individual ratings of 2.3, four called a message wrong and two called one harmful. Neither judgment reached a majority for any message.</p>
       </div>
       <div class="file">
@@ -160,13 +161,13 @@
     <section class="workflow">
       <div>
         <p class="eyebrow">A decision we changed · 2.2</p>
-        <h2>When shorter code got harder to read.</h2>
-        <p>In an earlier audit we tried combining 242 pairs of adjacent guards. Another rule’s count increased in 28 cases. Two guards with the same exit can also explain different policies.</p>
-        <p>We made guard merging optional and kept the existing limits. The nested-condition check stays on and skips assignments.</p>
+        <h2>Why keep two exits?</h2>
+        <p>In 28 of 242 guard rewrites, combining the checks triggered more findings elsewhere. Here, you might want to log a suspended account but silently skip a paid invoice.</p>
+        <p>We made <a href="rules.html#prefer_combined_guards">guard merging</a> optional and kept the existing limits.</p>
       </div>
       <div class="file">
         <div class="bar">
-          <strong>An illustrative pair of guards</strong>
+          <strong>Sending a payment reminder</strong>
         </div>
         <pre><code>if ($account-&gt;isSuspended()) {
     return;
@@ -174,7 +175,9 @@
 
 if ($invoice-&gt;isPaid()) {
     return;
-}</code></pre>
+}
+
+$invoice-&gt;sendReminder();</code></pre>
       </div>
     </section>
     <section class="notes">
@@ -201,7 +204,7 @@ if ($invoice-&gt;isPaid()) {
           <strong>From the Soda checkout</strong>
           <button type="button" data-copy="replay" hidden>Copy</button>
         </div>
-        <pre><code id="replay">php -d memory_limit=1G docs/research/standard-2.3/replay.php /path/to/symfony &gt; findings.jsonl</code></pre>
+        <pre data-language="bash"><code id="replay"><b>php</b> -d memory_limit=1G docs/research/standard-2.3/replay.php /path/to/symfony &gt; findings.jsonl</code></pre>
       </div>
       <p>Compare the <a href="https://github.com/cosmira/soda/blob/v2.3.0/docs/research/standard-2.3/messages.csv">raw ratings</a>, <a href="https://github.com/cosmira/soda/blob/v2.3.0/docs/research/standard-2.3/parameters.csv">signature decisions</a> and <a href="https://github.com/cosmira/soda/blob/v2.3.0/docs/research/standard-2.3/review-order.csv">presentation order</a>. Replaying the checks reproduces findings. New reviewers may judge them differently.</p>
     </section>
